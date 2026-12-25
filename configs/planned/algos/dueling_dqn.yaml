@@ -1,0 +1,3 @@
+agent:
+  algo: dueling_dqn
+  dueling: true

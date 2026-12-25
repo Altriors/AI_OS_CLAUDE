@@ -1,0 +1,123 @@
+{
+  "best": {
+    "lengths": [
+      500,
+      309,
+      422,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "mean_length": 473.1,
+    "mean_return": 473.1,
+    "returns": [
+      500.0,
+      309.0,
+      422.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0
+    ],
+    "seeds": [
+      2192006213,
+      1367977519,
+      2604406493,
+      1628100862,
+      472260826,
+      4050664189,
+      2341416955,
+      2510947638,
+      561022183,
+      2484793560
+    ],
+    "std_return": 59.438119081949424,
+    "success": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "success_rate": 0.8
+  },
+  "best_info": {
+    "eval_mean_return": 442.6,
+    "global_step": 20000
+  },
+  "inference": {
+    "batch64_ms_mean": 1.8421799963107333,
+    "device": "cpu",
+    "n_single": 60,
+    "note": "wall-clock on the machine that ran training; for hybrid models this includes classical simulation of the circuit",
+    "per_action_ms_mean": 1.745620000292547,
+    "per_action_ms_p95": 2.205029996548546
+  },
+  "last": {
+    "lengths": [
+      500,
+      309,
+      422,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "mean_length": 473.1,
+    "mean_return": 473.1,
+    "returns": [
+      500.0,
+      309.0,
+      422.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0,
+      500.0
+    ],
+    "seeds": [
+      2192006213,
+      1367977519,
+      2604406493,
+      1628100862,
+      472260826,
+      4050664189,
+      2341416955,
+      2510947638,
+      561022183,
+      2484793560
+    ],
+    "std_return": 59.438119081949424,
+    "success": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "success_rate": 0.8
+  },
+  "primary_checkpoint": "last"
+}

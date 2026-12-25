@@ -1,0 +1,2 @@
+global_step,n_episodes,mean_return,std_return,success_rate,mean_length,landed_rate,returns
+0,3,8.333333333333334,0.4714045207910317,0.0,8.333333333333334,,8;8;9

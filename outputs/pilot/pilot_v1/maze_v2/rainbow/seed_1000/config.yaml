@@ -1,0 +1,82 @@
+experiment:
+  name: pilot_v1
+  kind: pilot
+  seed: 1000
+  output_root: outputs
+  device: cpu
+  arm: null
+env:
+  name: Maze V2
+  max_episode_steps: 200
+  obs_scaling: none
+  success:
+    criterion: terminated
+    return_threshold: null
+  maze:
+    step_penalty: -0.01
+    bump_penalty: -0.02
+    goal_reward: 1.0
+    layout_file: null
+agent:
+  algo: rainbow
+  network: rainbow
+  hidden_sizes:
+  - 128
+  - 128
+  dueling: true
+  double: true
+  prioritized: true
+  n_step: 3
+  noisy: true
+  distributional: true
+  gamma: 0.99
+  lr: 0.0005
+  optimizer: adam
+  optimizer_eps: 0.00015
+  weight_decay: 0.0
+  loss: cross_entropy
+  grad_clip_norm: 10.0
+  batch_size: 64
+  buffer_capacity: 20000
+  learning_starts: 500
+  train_freq: 1
+  gradient_steps: 1
+  target_update:
+    mode: hard
+    interval: 200
+    tau: 0.005
+  epsilon_start: 0.0
+  epsilon_end: 0.0
+  epsilon_decay_steps: 10000
+  per:
+    alpha: 0.5
+    beta_start: 0.4
+    beta_steps: 20000
+    eps: 1.0e-06
+  rainbow:
+    num_atoms: 51
+    v_min: -3.0
+    v_max: 1.5
+    noisy_std: 0.5
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop
+  post_hidden: []
+  embedding_rotation: Y
+  reupload: false
+  entangler_pattern: ring
+  measurement: z
+  train_circuit: true
+  dueling_placement: post_quantum
+train:
+  total_steps: 20000
+  eval_interval: 4000
+  checkpoint_interval: 10000
+  log_interval: 1000
+  save_replay_in_checkpoint: true
+evaluation:
+  episodes: 5
+  final_episodes: 10
+  epsilon: 0.0

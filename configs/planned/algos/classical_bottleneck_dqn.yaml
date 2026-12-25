@@ -1,0 +1,4 @@
+agent:
+  algo: classical_bottleneck_dqn
+quantum:
+  n_qubits: 4          # width of the classical bottleneck (same as HQDQN's circuit width)

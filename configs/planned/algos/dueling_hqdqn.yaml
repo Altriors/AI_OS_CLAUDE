@@ -1,0 +1,9 @@
+agent:
+  algo: dueling_hqdqn
+  use_dueling: true
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop
+  dueling_placement: post_quantum   # post_quantum (shared circuit) | separate_circuits

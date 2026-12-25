@@ -1,0 +1,7 @@
+[rainbow|CartPole-v1|seed 1001] step 0: eval mean_return=9.400 success=0.00
+[rainbow|CartPole-v1|seed 1001] step 4000: eval mean_return=269.400 success=0.00
+[rainbow|CartPole-v1|seed 1001] step 8000: eval mean_return=265.600 success=0.00
+[rainbow|CartPole-v1|seed 1001] step 12000: eval mean_return=318.000 success=0.20
+[rainbow|CartPole-v1|seed 1001] step 16000: eval mean_return=384.200 success=0.40
+[rainbow|CartPole-v1|seed 1001] step 20000: eval mean_return=442.600 success=0.60
+[rainbow|CartPole-v1|seed 1001] completed: final(last) mean_return=473.100 success_rate=0.80

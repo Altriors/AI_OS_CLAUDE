@@ -1,0 +1,8 @@
+agent:
+  algo: double_hqdqn
+  use_double: true
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop

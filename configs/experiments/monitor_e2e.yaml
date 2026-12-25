@@ -1,0 +1,15 @@
+# SHORT end-to-end test of the live dashboard (about 2-3 minutes in total, CartPole only).
+# It is NOT part of the pilot or the formal benchmark: it has its own experiment name and seeds that are neither pilot (1000, 1001) nor formal (0-4).
+# Always run it with a SEPARATE output root so nothing in outputs/ can be touched:
+#   python scripts/run_experiments.py --spec configs/experiments/monitor_e2e.yaml --output-root outputs_e2e
+# and start the dashboard with:  $env:UHQDQN_MONITOR_OUTPUTS = "outputs_e2e"
+experiment:
+  name: monitor_e2e
+  kind: pilot
+  seeds: [9001, 9002]
+  algorithms: [dqn, double_dqn]
+  environments: [cartpole]
+overrides:
+  train: {total_steps: 16000, eval_interval: 2000, log_interval: 250, checkpoint_interval: 4000}
+  evaluation: {episodes: 3, final_episodes: 10}
+  agent: {learning_starts: 300}

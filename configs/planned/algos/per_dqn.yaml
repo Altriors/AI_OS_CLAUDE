@@ -1,0 +1,4 @@
+agent:
+  algo: per_dqn
+  prioritized: true
+  per: {alpha: 0.6, beta_start: 0.4}

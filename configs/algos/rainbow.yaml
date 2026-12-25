@@ -1,0 +1,10 @@
+agent:
+  algo: rainbow
+  dueling: true
+  prioritized: true
+  noisy: false           # canonical Rainbow explores epsilon-greedy (NoisyNet-only Rainbow = ablation, see configs/experiments/ablation_rainbow_noisynet.yaml)
+  distributional: true
+  n_step: 3
+  lr: 0.0005
+  optimizer_eps: 0.00015
+  per: {alpha: 0.5, beta_start: 0.4}

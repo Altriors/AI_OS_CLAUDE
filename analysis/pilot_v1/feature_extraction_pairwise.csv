@@ -1,0 +1,5 @@
+env,a,b,metric,n_pairs,mean_diff_a_minus_b,ci_low,ci_high,ci_excludes_zero,low_n_warning
+cartpole,dqn,hqdqn,mean_return,2,81.14999999999999,71.19999999999999,91.1,True,True
+lunarlander,dqn,hqdqn,mean_return,2,745.6081432531087,600.2356536054829,890.9806329007345,True,True
+maze_v2,dqn,hqdqn,mean_return,2,1.3800000000000003,0.0,2.7600000000000007,False,True
+mountaincar,dqn,hqdqn,mean_return,2,0.0,0.0,0.0,False,True

@@ -1,0 +1,13 @@
+agent:
+  algo: combined_hqdqn
+  use_double: true
+  use_dueling: true
+  use_per: true
+  use_nstep: true
+  nstep_n: 3
+  per: {alpha: 0.6, beta_start: 0.4}
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop

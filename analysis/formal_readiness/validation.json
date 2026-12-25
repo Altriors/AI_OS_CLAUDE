@@ -1,0 +1,466 @@
+{
+  "checks": [
+    {
+      "check": "spec expands to exactly 80 runs",
+      "ok": true,
+      "detail": "80 runs = 4 envs x 4 algorithms x 5 seeds"
+    },
+    {
+      "check": "seeds are exactly the reserved formal seeds 0-4",
+      "ok": true,
+      "detail": "spec=[0, 1, 2, 3, 4] reserved=[0, 1, 2, 3, 4]"
+    },
+    {
+      "check": "environments are exactly the four formal environments",
+      "ok": true,
+      "detail": "['cartpole', 'lunarlander', 'maze_v2', 'mountaincar']"
+    },
+    {
+      "check": "algorithms are exactly the four active algorithms",
+      "ok": true,
+      "detail": "['dqn', 'double_dqn', 'hqdqn', 'rainbow']"
+    },
+    {
+      "check": "every run has its own output directory",
+      "ok": true,
+      "detail": "80 distinct directories under outputs/formal"
+    },
+    {
+      "check": "no (environment, algorithm, seed) is planned twice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "config hashes are unique per run (seed is part of the config)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "all 80 runs use the canonical algorithm definitions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "all runs are kind=formal with the same experiment name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "all existing formal runs are completed and match planned config hashes",
+      "ok": true,
+      "detail": "15 verified completed; 0 unsafe or mismatched"
+    },
+    {
+      "check": "evaluation seeds depend only on the run seed (identical across algorithms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "pilot seeds are disjoint from the formal seeds",
+      "ok": true,
+      "detail": "pilot=[1000, 1001]"
+    },
+    {
+      "check": "no unexpected hyper-parameter or budget differences between algorithms",
+      "ok": true,
+      "detail": "differences are limited to the algorithm definitions"
+    }
+  ],
+  "all_passed": true,
+  "differences_between_algorithms": {
+    "cartpole": {
+      "agent.algo": {
+        "dqn": "\"dqn\"",
+        "double_dqn": "\"double_dqn\"",
+        "hqdqn": "\"hqdqn\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.distributional": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.double": {
+        "dqn": "false",
+        "double_dqn": "true",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.dueling": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.loss": {
+        "dqn": "\"huber\"",
+        "double_dqn": "\"huber\"",
+        "hqdqn": "\"huber\"",
+        "rainbow": "\"cross_entropy\""
+      },
+      "agent.lr": {
+        "dqn": "0.001",
+        "double_dqn": "0.001",
+        "hqdqn": "0.001",
+        "rainbow": "0.0005"
+      },
+      "agent.n_step": {
+        "dqn": "1",
+        "double_dqn": "1",
+        "hqdqn": "1",
+        "rainbow": "3"
+      },
+      "agent.network": {
+        "dqn": "\"classical\"",
+        "double_dqn": "\"classical\"",
+        "hqdqn": "\"quantum\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.optimizer_eps": {
+        "dqn": "1e-08",
+        "double_dqn": "1e-08",
+        "hqdqn": "1e-08",
+        "rainbow": "0.00015"
+      },
+      "agent.per.alpha": {
+        "dqn": "0.6",
+        "double_dqn": "0.6",
+        "hqdqn": "0.6",
+        "rainbow": "0.5"
+      },
+      "agent.per.beta_steps": {
+        "dqn": "null",
+        "double_dqn": "null",
+        "hqdqn": "null",
+        "rainbow": "50000"
+      },
+      "agent.prioritized": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.rainbow.v_max": {
+        "dqn": "10.0",
+        "double_dqn": "10.0",
+        "hqdqn": "10.0",
+        "rainbow": "100.0"
+      },
+      "agent.rainbow.v_min": {
+        "dqn": "-10.0",
+        "double_dqn": "-10.0",
+        "hqdqn": "-10.0",
+        "rainbow": "0.0"
+      }
+    },
+    "lunarlander": {
+      "agent.algo": {
+        "dqn": "\"dqn\"",
+        "double_dqn": "\"double_dqn\"",
+        "hqdqn": "\"hqdqn\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.distributional": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.double": {
+        "dqn": "false",
+        "double_dqn": "true",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.dueling": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.loss": {
+        "dqn": "\"huber\"",
+        "double_dqn": "\"huber\"",
+        "hqdqn": "\"huber\"",
+        "rainbow": "\"cross_entropy\""
+      },
+      "agent.n_step": {
+        "dqn": "1",
+        "double_dqn": "1",
+        "hqdqn": "1",
+        "rainbow": "3"
+      },
+      "agent.network": {
+        "dqn": "\"classical\"",
+        "double_dqn": "\"classical\"",
+        "hqdqn": "\"quantum\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.optimizer_eps": {
+        "dqn": "1e-08",
+        "double_dqn": "1e-08",
+        "hqdqn": "1e-08",
+        "rainbow": "0.00015"
+      },
+      "agent.per.alpha": {
+        "dqn": "0.6",
+        "double_dqn": "0.6",
+        "hqdqn": "0.6",
+        "rainbow": "0.5"
+      },
+      "agent.per.beta_steps": {
+        "dqn": "null",
+        "double_dqn": "null",
+        "hqdqn": "null",
+        "rainbow": "300000"
+      },
+      "agent.prioritized": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.rainbow.num_atoms": {
+        "dqn": "51",
+        "double_dqn": "51",
+        "hqdqn": "51",
+        "rainbow": "101"
+      },
+      "agent.rainbow.v_max": {
+        "dqn": "10.0",
+        "double_dqn": "10.0",
+        "hqdqn": "10.0",
+        "rainbow": "300.0"
+      },
+      "agent.rainbow.v_min": {
+        "dqn": "-10.0",
+        "double_dqn": "-10.0",
+        "hqdqn": "-10.0",
+        "rainbow": "-300.0"
+      }
+    },
+    "maze_v2": {
+      "agent.algo": {
+        "dqn": "\"dqn\"",
+        "double_dqn": "\"double_dqn\"",
+        "hqdqn": "\"hqdqn\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.distributional": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.double": {
+        "dqn": "false",
+        "double_dqn": "true",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.dueling": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.loss": {
+        "dqn": "\"huber\"",
+        "double_dqn": "\"huber\"",
+        "hqdqn": "\"huber\"",
+        "rainbow": "\"cross_entropy\""
+      },
+      "agent.lr": {
+        "dqn": "0.001",
+        "double_dqn": "0.001",
+        "hqdqn": "0.001",
+        "rainbow": "0.0005"
+      },
+      "agent.n_step": {
+        "dqn": "1",
+        "double_dqn": "1",
+        "hqdqn": "1",
+        "rainbow": "3"
+      },
+      "agent.network": {
+        "dqn": "\"classical\"",
+        "double_dqn": "\"classical\"",
+        "hqdqn": "\"quantum\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.optimizer_eps": {
+        "dqn": "1e-08",
+        "double_dqn": "1e-08",
+        "hqdqn": "1e-08",
+        "rainbow": "0.00015"
+      },
+      "agent.per.alpha": {
+        "dqn": "0.6",
+        "double_dqn": "0.6",
+        "hqdqn": "0.6",
+        "rainbow": "0.5"
+      },
+      "agent.per.beta_steps": {
+        "dqn": "null",
+        "double_dqn": "null",
+        "hqdqn": "null",
+        "rainbow": "40000"
+      },
+      "agent.prioritized": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.rainbow.v_max": {
+        "dqn": "10.0",
+        "double_dqn": "10.0",
+        "hqdqn": "10.0",
+        "rainbow": "1.5"
+      },
+      "agent.rainbow.v_min": {
+        "dqn": "-10.0",
+        "double_dqn": "-10.0",
+        "hqdqn": "-10.0",
+        "rainbow": "-3.0"
+      }
+    },
+    "mountaincar": {
+      "agent.algo": {
+        "dqn": "\"dqn\"",
+        "double_dqn": "\"double_dqn\"",
+        "hqdqn": "\"hqdqn\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.distributional": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.double": {
+        "dqn": "false",
+        "double_dqn": "true",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.dueling": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.loss": {
+        "dqn": "\"huber\"",
+        "double_dqn": "\"huber\"",
+        "hqdqn": "\"huber\"",
+        "rainbow": "\"cross_entropy\""
+      },
+      "agent.lr": {
+        "dqn": "0.001",
+        "double_dqn": "0.001",
+        "hqdqn": "0.001",
+        "rainbow": "0.0005"
+      },
+      "agent.n_step": {
+        "dqn": "1",
+        "double_dqn": "1",
+        "hqdqn": "1",
+        "rainbow": "3"
+      },
+      "agent.network": {
+        "dqn": "\"classical\"",
+        "double_dqn": "\"classical\"",
+        "hqdqn": "\"quantum\"",
+        "rainbow": "\"rainbow\""
+      },
+      "agent.optimizer_eps": {
+        "dqn": "1e-08",
+        "double_dqn": "1e-08",
+        "hqdqn": "1e-08",
+        "rainbow": "0.00015"
+      },
+      "agent.per.alpha": {
+        "dqn": "0.6",
+        "double_dqn": "0.6",
+        "hqdqn": "0.6",
+        "rainbow": "0.5"
+      },
+      "agent.per.beta_steps": {
+        "dqn": "null",
+        "double_dqn": "null",
+        "hqdqn": "null",
+        "rainbow": "200000"
+      },
+      "agent.prioritized": {
+        "dqn": "false",
+        "double_dqn": "false",
+        "hqdqn": "false",
+        "rainbow": "true"
+      },
+      "agent.rainbow.v_max": {
+        "dqn": "10.0",
+        "double_dqn": "10.0",
+        "hqdqn": "10.0",
+        "rainbow": "0.0"
+      },
+      "agent.rainbow.v_min": {
+        "dqn": "-10.0",
+        "double_dqn": "-10.0",
+        "hqdqn": "-10.0",
+        "rainbow": "-100.0"
+      }
+    }
+  },
+  "budgets": [
+    {
+      "env": "cartpole",
+      "total_steps": 50000,
+      "eval_interval": 5000,
+      "eval_episodes": 10,
+      "final_eval_episodes": 30,
+      "checkpoint_interval": 10000,
+      "log_interval": 1000,
+      "epsilon_decay_steps": 10000,
+      "buffer": 50000,
+      "max_episode_steps": null
+    },
+    {
+      "env": "lunarlander",
+      "total_steps": 300000,
+      "eval_interval": 15000,
+      "eval_episodes": 10,
+      "final_eval_episodes": 30,
+      "checkpoint_interval": 30000,
+      "log_interval": 5000,
+      "epsilon_decay_steps": 100000,
+      "buffer": 100000,
+      "max_episode_steps": null
+    },
+    {
+      "env": "maze_v2",
+      "total_steps": 40000,
+      "eval_interval": 4000,
+      "eval_episodes": 10,
+      "final_eval_episodes": 30,
+      "checkpoint_interval": 8000,
+      "log_interval": 1000,
+      "epsilon_decay_steps": 10000,
+      "buffer": 20000,
+      "max_episode_steps": 200
+    },
+    {
+      "env": "mountaincar",
+      "total_steps": 200000,
+      "eval_interval": 10000,
+      "eval_episodes": 10,
+      "final_eval_episodes": 30,
+      "checkpoint_interval": 20000,
+      "log_interval": 5000,
+      "epsilon_decay_steps": 100000,
+      "buffer": 100000,
+      "max_episode_steps": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+env:
+  name: CartPole-v1
+  obs_scaling: none            # observation bounds are infinite -> cannot be scaled by bounds
+  success:                     # episode success: return >= 475 (Gymnasium/Gym "solved" level, max return 500)
+    criterion: return_threshold
+    return_threshold: 475.0
+train: {total_steps: 50000, eval_interval: 5000, checkpoint_interval: 10000, log_interval: 1000}
+agent:
+  lr: 0.001
+  buffer_capacity: 50000
+  learning_starts: 1000
+  target_update: {interval: 250}
+  epsilon_decay_steps: 10000
+per_algo:
+  rainbow:
+    agent: {rainbow: {num_atoms: 51, v_min: 0.0, v_max: 100.0}}   # sum of gamma^t * 1 <= 1/(1-0.99) = 100

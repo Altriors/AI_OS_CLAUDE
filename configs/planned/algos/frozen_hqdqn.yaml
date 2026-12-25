@@ -1,0 +1,8 @@
+agent:
+  algo: frozen_hqdqn
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop
+  train_circuit: false          # control: circuit weights stay at their random initial values

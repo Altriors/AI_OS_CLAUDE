@@ -1,0 +1,149 @@
+{
+  "best": {
+    "landed": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "landed_rate": 0.0,
+    "lengths": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "mean_length": 1000.0,
+    "mean_return": -102.98633857694051,
+    "returns": [
+      -120.09329238785698,
+      -78.2518945110909,
+      -115.82443709558001,
+      -139.3786406177294,
+      -91.52093211927398,
+      -103.82925955586222,
+      -120.45670760985931,
+      -102.0504865414172,
+      -89.47204719701007,
+      -68.98568813372493
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 20.422029746320856,
+    "success": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "success_rate": 0.0
+  },
+  "best_info": {
+    "eval_mean_return": -95.28930421784818,
+    "global_step": 16000
+  },
+  "inference": {
+    "batch64_ms_mean": 0.07473999867215753,
+    "device": "cpu",
+    "n_single": 60,
+    "note": "wall-clock on the machine that ran training; for hybrid models this includes classical simulation of the circuit",
+    "per_action_ms_mean": 0.10842999933326307,
+    "per_action_ms_p95": 0.11826499539893119
+  },
+  "last": {
+    "landed": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "landed_rate": 0.0,
+    "lengths": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "mean_length": 1000.0,
+    "mean_return": -125.72798542166913,
+    "returns": [
+      -143.42038274994684,
+      -127.22645813880801,
+      -104.0485301148209,
+      -136.88087046126134,
+      -85.21508987065614,
+      -152.85873253035902,
+      -171.48449420677116,
+      -125.01155700483203,
+      -120.3678702179861,
+      -90.7658689212498
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 25.753205444138093,
+    "success": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "success_rate": 0.0
+  },
+  "primary_checkpoint": "last"
+}

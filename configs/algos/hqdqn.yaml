@@ -1,0 +1,7 @@
+agent: {algo: hqdqn}
+quantum:
+  n_qubits: 4            # 4..8
+  n_layers: 2
+  ansatz: strongly_entangling   # strongly_entangling | basic_entangler
+  diff_method: backprop         # backprop (recommended). adjoint / parameter-shift are gradient-correct but ~100x slower (measured)
+  post_hidden: []               # hidden sizes of the classical post-processing MLP (empty = single Linear layer)

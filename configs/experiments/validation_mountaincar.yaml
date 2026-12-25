@@ -1,0 +1,12 @@
+# OPTIONAL, NOT RUN: a separate VALIDATION experiment for the MountainCar finding (see docs/MOUNTAINCAR_HQDQN_INVESTIGATION.md).
+# Question: does the FORMAL MountainCar budget (200,000 steps, epsilon decay over 100,000 steps) give ANY learning signal, unlike the 20,000-step pilot?
+# It changes NO algorithm or hyper-parameter: it only trains the classical algorithms at the unmodified formal budget on seeds that are neither pilot nor formal.
+# HQDQN is excluded on cost grounds only (about 1.4 h per run). Estimated cost on the reference sandbox: roughly 1-1.5 h in total.
+#   python scripts/run_experiments.py --spec configs/experiments/validation_mountaincar.yaml --dry-run
+experiment:
+  name: validation_mountaincar_v1
+  kind: pilot
+  seeds: [2100, 2101]
+  algorithms: [dqn, double_dqn, rainbow]
+  environments: [mountaincar]
+overrides: {}

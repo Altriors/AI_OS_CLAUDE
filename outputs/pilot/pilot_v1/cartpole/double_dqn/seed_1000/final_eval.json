@@ -1,0 +1,123 @@
+{
+  "best": {
+    "lengths": [
+      140,
+      175,
+      146,
+      128,
+      181,
+      171,
+      140,
+      120,
+      122,
+      197
+    ],
+    "mean_length": 152.0,
+    "mean_return": 152.0,
+    "returns": [
+      140.0,
+      175.0,
+      146.0,
+      128.0,
+      181.0,
+      171.0,
+      140.0,
+      120.0,
+      122.0,
+      197.0
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 25.65151067676132,
+    "success": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "success_rate": 0.0
+  },
+  "best_info": {
+    "eval_mean_return": 194.4,
+    "global_step": 4000
+  },
+  "inference": {
+    "batch64_ms_mean": 0.10997000354109332,
+    "device": "cpu",
+    "n_single": 60,
+    "note": "wall-clock on the machine that ran training; for hybrid models this includes classical simulation of the circuit",
+    "per_action_ms_mean": 0.1750566659514637,
+    "per_action_ms_p95": 0.30529499636031665
+  },
+  "last": {
+    "lengths": [
+      134,
+      134,
+      128,
+      136,
+      128,
+      118,
+      138,
+      131,
+      131,
+      115
+    ],
+    "mean_length": 129.3,
+    "mean_return": 129.3,
+    "returns": [
+      134.0,
+      134.0,
+      128.0,
+      136.0,
+      128.0,
+      118.0,
+      138.0,
+      131.0,
+      131.0,
+      115.0
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 7.114070564732964,
+    "success": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "success_rate": 0.0
+  },
+  "primary_checkpoint": "last"
+}

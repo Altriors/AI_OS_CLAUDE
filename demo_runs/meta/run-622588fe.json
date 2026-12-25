@@ -1,0 +1,38 @@
+{
+  "algo": "dqn",
+  "buffer_capacity": 50000,
+  "config": {
+    "agent.batch_size": 64,
+    "agent.epsilon_decay_steps": 3000,
+    "agent.epsilon_end": 0.05,
+    "agent.gamma": 0.99,
+    "agent.learning_starts": 500,
+    "agent.lr": 0.001,
+    "agent.target_update.interval": 250,
+    "experiment.seed": 3000,
+    "train.total_steps": 5000
+  },
+  "created": 1796494617.8222582,
+  "env": "cartpole",
+  "log_path": "D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\logs\\run-622588fe.log",
+  "name": "live_run-622588fe",
+  "run_dir": "D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\dev\\live_run-622588fe\\cartpole\\dqn\\seed_3000",
+  "run_id": "run-622588fe",
+  "seed": 3000,
+  "sets": [
+    "agent.lr=0.001",
+    "agent.gamma=0.99",
+    "agent.batch_size=64",
+    "agent.learning_starts=500",
+    "agent.target_update.interval=250",
+    "agent.epsilon_decay_steps=3000",
+    "agent.epsilon_end=0.05",
+    "train.total_steps=5000",
+    "train.eval_interval=625",
+    "train.log_interval=50",
+    "train.checkpoint_interval=1250",
+    "evaluation.episodes=3",
+    "evaluation.final_episodes=5"
+  ],
+  "total_steps": 5000
+}

@@ -1,0 +1,7 @@
+--- START 22:15:21 ---
+Run directory: D:\PROJECTS\ps\uhqdqn_project\demo_runs\dev\live_run-4660b55b\cartpole\dqn\seed_3000
+[dqn|CartPole-v1|seed 3000] step 0: eval mean_return=8.333 success=0.00
+[dqn|CartPole-v1|seed 3000] step 625: eval mean_return=8.333 success=0.00
+[dqn|CartPole-v1|seed 3000] STOP file found: finishing the current step, then saving a resumable checkpoint
+[dqn|CartPole-v1|seed 3000] interrupted; resumable checkpoint written (use --resume)
+Interrupted. Resume with the same command plus --resume.

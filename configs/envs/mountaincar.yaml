@@ -1,0 +1,14 @@
+env:
+  name: MountainCar-v0
+  obs_scaling: bounds          # position/velocity differ by ~20x in scale -> map to [-1, 1]
+  success: {criterion: terminated}   # success = flag reached (position >= 0.5) before the 200-step limit
+train: {total_steps: 200000, eval_interval: 10000, checkpoint_interval: 20000, log_interval: 5000}
+agent:
+  lr: 0.001
+  buffer_capacity: 100000
+  learning_starts: 1000
+  target_update: {interval: 500}
+  epsilon_decay_steps: 100000
+per_algo:
+  rainbow:
+    agent: {rainbow: {num_atoms: 51, v_min: -100.0, v_max: 0.0}}   # reward -1/step, 200-step limit

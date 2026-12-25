@@ -1,0 +1,18 @@
+{
+ "dqn/cartpole": "153181c7e2892d765897e5282c559e14f36950065b06275024edb2648b584d74",
+ "dqn/lunarlander": "cdba8c5546d351d0e38082fee66c2d3f436f7e8ee22bc6271033cfa824a3a5c4",
+ "dqn/maze_v2": "92877d0156725c50c40d7dacee77fe2d931d3614e016e4d0dc341b0a12e9f1c8",
+ "dqn/mountaincar": "9383a78a893f64cd6ea00f0293e37f1f8ef7ae990dde8a58195aa4368e9f998e",
+ "double_dqn/cartpole": "122fcb6db40dce49e8037b32b4180f5c53537621dc41f9c3caab09317be15b2e",
+ "double_dqn/lunarlander": "2c7b6908c4eef8070691a6294f854e5be147cb96e7343e388d6da73a474a1b4b",
+ "double_dqn/maze_v2": "b2b7f96581aaa75c85057183195f4aca41913904b2dd6caee89f13e53a9e63a8",
+ "double_dqn/mountaincar": "20bf16538e459692babbaddf72e575f949fe24a48d0b1728730f275cafc86dfe",
+ "hqdqn/cartpole": "e490f7a8e3d442e21fd90614c64d37075caad12cfaff7767475f565456437839",
+ "hqdqn/lunarlander": "f6dd67d15f16e01fad84ea21b86e7e1d0803362bb347ca6225ddae6c9856a225",
+ "hqdqn/maze_v2": "16d7f6fb468d2a0345da3a04eda5b663b29edc4bb1c2e84a0428aba92e0af4dc",
+ "hqdqn/mountaincar": "2de6d766f3fdbea8ff91a52e3864c512ac15b03c69a28f395e1f61dbe813454a",
+ "rainbow/cartpole": "746bfd10d99ff26032baf4c06a48f1a1f5438e50d8b26a41247e6478b22997e4",
+ "rainbow/lunarlander": "93a0e4ed2b681a02fb0b4221b6db7e16ac026d7fdac7a0db26a54d5d3d42e442",
+ "rainbow/maze_v2": "d45de489d3c06926a7b5c98d5fc97afcb3b7014e9ab29554366e19fb5530f08c",
+ "rainbow/mountaincar": "74c74956c82a55d7f8888f20afeb8b05c5b3d03816a4568415e17beb1640d8bb"
+}

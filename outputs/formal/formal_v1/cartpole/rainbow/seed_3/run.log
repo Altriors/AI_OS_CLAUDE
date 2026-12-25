@@ -1,0 +1,12 @@
+[rainbow|CartPole-v1|seed 3] step 0: eval mean_return=9.300 success=0.00
+[rainbow|CartPole-v1|seed 3] step 5000: eval mean_return=450.000 success=0.70
+[rainbow|CartPole-v1|seed 3] step 10000: eval mean_return=498.200 success=1.00
+[rainbow|CartPole-v1|seed 3] step 15000: eval mean_return=495.400 success=0.90
+[rainbow|CartPole-v1|seed 3] step 20000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 25000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 30000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 35000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 40000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 45000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] step 50000: eval mean_return=500.000 success=1.00
+[rainbow|CartPole-v1|seed 3] completed: final(last) mean_return=500.000 success_rate=1.00

@@ -1,0 +1,82 @@
+experiment:
+  name: formal_v1
+  kind: formal
+  seed: 4
+  output_root: outputs
+  device: cpu
+  arm: null
+env:
+  name: CartPole-v1
+  max_episode_steps: null
+  obs_scaling: none
+  success:
+    criterion: return_threshold
+    return_threshold: 475.0
+  maze:
+    step_penalty: -0.01
+    bump_penalty: -0.02
+    goal_reward: 1.0
+    layout_file: null
+agent:
+  algo: dqn
+  network: classical
+  hidden_sizes:
+  - 128
+  - 128
+  dueling: false
+  double: false
+  prioritized: false
+  n_step: 1
+  noisy: false
+  distributional: false
+  gamma: 0.99
+  lr: 0.001
+  optimizer: adam
+  optimizer_eps: 1.0e-08
+  weight_decay: 0.0
+  loss: huber
+  grad_clip_norm: 10.0
+  batch_size: 64
+  buffer_capacity: 50000
+  learning_starts: 1000
+  train_freq: 1
+  gradient_steps: 1
+  target_update:
+    mode: hard
+    interval: 250
+    tau: 0.005
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 10000
+  per:
+    alpha: 0.6
+    beta_start: 0.4
+    beta_steps: null
+    eps: 1.0e-06
+  rainbow:
+    num_atoms: 51
+    v_min: -10.0
+    v_max: 10.0
+    noisy_std: 0.5
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop
+  post_hidden: []
+  embedding_rotation: Y
+  reupload: false
+  entangler_pattern: ring
+  measurement: z
+  train_circuit: true
+  dueling_placement: post_quantum
+train:
+  total_steps: 50000
+  eval_interval: 5000
+  checkpoint_interval: 10000
+  log_interval: 1000
+  save_replay_in_checkpoint: true
+evaluation:
+  episodes: 10
+  final_episodes: 30
+  epsilon: 0.0

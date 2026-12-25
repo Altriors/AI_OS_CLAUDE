@@ -1,0 +1,4 @@
+agent:
+  algo: nstep_dqn
+  use_nstep: true
+  nstep_n: 3

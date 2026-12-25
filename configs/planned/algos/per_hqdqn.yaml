@@ -1,0 +1,9 @@
+agent:
+  algo: per_hqdqn
+  use_per: true
+  per: {alpha: 0.6, beta_start: 0.4}
+quantum:
+  n_qubits: 4
+  n_layers: 2
+  ansatz: strongly_entangling
+  diff_method: backprop

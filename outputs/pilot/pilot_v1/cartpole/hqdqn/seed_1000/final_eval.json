@@ -1,0 +1,123 @@
+{
+  "best": {
+    "lengths": [
+      242,
+      500,
+      186,
+      500,
+      427,
+      303,
+      500,
+      218,
+      229,
+      500
+    ],
+    "mean_length": 360.5,
+    "mean_return": 360.5,
+    "returns": [
+      242.0,
+      500.0,
+      186.0,
+      500.0,
+      427.0,
+      303.0,
+      500.0,
+      218.0,
+      229.0,
+      500.0
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 129.48378276834515,
+    "success": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "success_rate": 0.4
+  },
+  "best_info": {
+    "eval_mean_return": 336.6,
+    "global_step": 4000
+  },
+  "inference": {
+    "batch64_ms_mean": 34.58500999840908,
+    "device": "cpu",
+    "n_single": 60,
+    "note": "wall-clock on the machine that ran training; for hybrid models this includes classical simulation of the circuit",
+    "per_action_ms_mean": 31.85747333360875,
+    "per_action_ms_p95": 37.27399500421597
+  },
+  "last": {
+    "lengths": [
+      26,
+      81,
+      35,
+      31,
+      28,
+      11,
+      16,
+      24,
+      24,
+      29
+    ],
+    "mean_length": 30.5,
+    "mean_return": 30.5,
+    "returns": [
+      26.0,
+      81.0,
+      35.0,
+      31.0,
+      28.0,
+      11.0,
+      16.0,
+      24.0,
+      24.0,
+      29.0
+    ],
+    "seeds": [
+      2699723824,
+      3549052756,
+      3849733879,
+      1713476421,
+      1396796519,
+      647375742,
+      2508030113,
+      1945953245,
+      1278773538,
+      640701932
+    ],
+    "std_return": 18.095579570712843,
+    "success": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "success_rate": 0.0
+  },
+  "primary_checkpoint": "last"
+}

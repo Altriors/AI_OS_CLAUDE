@@ -1,0 +1,47 @@
+# PILOT ablation study (separate output tree outputs/pilot/pilot_ablation_v1; seeds disjoint from the formal seeds).
+# Scope: CartPole + Maze V2. LunarLander / MountainCar stay available (--envs lunarlander mountaincar) for later work.
+# Tiers select subsets (see --tier); run `python scripts/estimate_cost.py --spec <this file> --tier core` BEFORE launching.
+experiment:
+  name: pilot_ablation_v1
+  kind: pilot
+  seeds: [1000, 1001]
+  environments: [cartpole, maze_v2]
+  tiers:
+    core:         [dqn, classical_bottleneck_dqn, hqdqn, frozen_hqdqn, double_dqn, double_hqdqn, dueling_dqn, dueling_hqdqn]
+    improvements: [dqn, hqdqn, double_dqn, dueling_dqn, per_dqn, nstep_dqn, double_hqdqn, dueling_hqdqn, per_hqdqn, nstep_hqdqn, combined_dqn, combined_hqdqn]
+    scaling:      [hqdqn, hqdqn_q6, hqdqn_q8, hqdqn_L1, hqdqn_L4]
+    rainbow:      [dqn, combined_dqn, combined_hqdqn, rainbow, rainbow_matched]
+    full:         [dqn, classical_bottleneck_dqn, hqdqn, frozen_hqdqn, hqdqn_q6, hqdqn_q8, hqdqn_L1, hqdqn_L4, double_dqn, dueling_dqn, per_dqn, nstep_dqn, double_hqdqn, dueling_hqdqn, per_hqdqn, nstep_hqdqn, combined_dqn, combined_hqdqn, rainbow, rainbow_matched]
+overrides:
+  train: {total_steps: 20000, eval_interval: 4000, checkpoint_interval: 10000, log_interval: 1000}
+  evaluation: {episodes: 5, final_episodes: 10}
+arms:
+  # ---- A: quantum vs classical feature extraction (same trunk, same 4-wide bottleneck)
+  - {name: dqn,                      algo: dqn}
+  - {name: classical_bottleneck_dqn, algo: classical_bottleneck_dqn}
+  - {name: hqdqn,                    algo: hqdqn}                    # 4 qubits, 2 layers, RY encoding, strongly entangling
+  - {name: frozen_hqdqn,             algo: frozen_hqdqn}             # random FIXED circuit (does training the circuit matter?)
+  # ---- B: qubit count (baseline hqdqn = 4)
+  - {name: hqdqn_q6, algo: hqdqn, set: ["quantum.n_qubits=6"]}
+  - {name: hqdqn_q8, algo: hqdqn, set: ["quantum.n_qubits=8"]}
+  # ---- C: circuit depth (baseline hqdqn = 2 layers)
+  - {name: hqdqn_L1, algo: hqdqn, set: ["quantum.n_layers=1"]}
+  - {name: hqdqn_L4, algo: hqdqn, set: ["quantum.n_layers=4"]}
+  # ---- D: each classical improvement alone, in the classical and hybrid family
+  - {name: double_dqn,    algo: double_dqn}
+  - {name: dueling_dqn,   algo: dueling_dqn}
+  - {name: per_dqn,       algo: per_dqn}
+  - {name: nstep_dqn,     algo: nstep_dqn}
+  - {name: double_hqdqn,  algo: double_hqdqn}
+  - {name: dueling_hqdqn, algo: dueling_hqdqn}
+  - {name: per_hqdqn,     algo: per_hqdqn}
+  - {name: nstep_hqdqn,   algo: nstep_hqdqn}
+  # ---- E: combined variants and Rainbow (original and parameter-matched to DQN; widths from scripts/param_counts.py --match-rainbow)
+  - {name: combined_dqn,   algo: combined_dqn}
+  - {name: combined_hqdqn, algo: combined_hqdqn}
+  - {name: rainbow,        algo: rainbow}
+  - name: rainbow_matched
+    algo: rainbow
+    per_env:
+      cartpole: ["agent.hidden_sizes=[35,35]"]    # 17,491 params vs DQN 17,410
+      maze_v2:  ["agent.hidden_sizes=[27,27]"]    # 18,303 params vs DQN 18,180

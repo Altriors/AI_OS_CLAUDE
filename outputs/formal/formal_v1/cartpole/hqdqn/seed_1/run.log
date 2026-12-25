@@ -1,0 +1,12 @@
+[hqdqn|CartPole-v1|seed 1] step 0: eval mean_return=9.600 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 5000: eval mean_return=162.000 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 10000: eval mean_return=92.900 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 15000: eval mean_return=169.200 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 20000: eval mean_return=176.000 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 25000: eval mean_return=119.600 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 30000: eval mean_return=402.100 success=0.50
+[hqdqn|CartPole-v1|seed 1] step 35000: eval mean_return=232.000 success=0.00
+[hqdqn|CartPole-v1|seed 1] step 40000: eval mean_return=500.000 success=1.00
+[hqdqn|CartPole-v1|seed 1] step 45000: eval mean_return=500.000 success=1.00
+[hqdqn|CartPole-v1|seed 1] step 50000: eval mean_return=500.000 success=1.00
+[hqdqn|CartPole-v1|seed 1] completed: final(last) mean_return=500.000 success_rate=1.00

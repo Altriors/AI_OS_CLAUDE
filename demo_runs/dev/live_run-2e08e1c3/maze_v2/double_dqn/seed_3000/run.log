@@ -1,0 +1,8 @@
+[double_dqn|Maze V2|seed 3000] step 0: eval mean_return=-5.940 success=0.00
+[double_dqn|Maze V2|seed 3000] step 625: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 1250: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 1875: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 2500: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 3125: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 3750: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 4375: eval mean_return=-2.000 success=0.00

@@ -1,0 +1,7 @@
+[rainbow|LunarLander-v3|seed 1000] step 0: eval mean_return=-672.542 success=0.00
+[rainbow|LunarLander-v3|seed 1000] step 4000: eval mean_return=-672.542 success=0.00
+[rainbow|LunarLander-v3|seed 1000] step 8000: eval mean_return=-286.808 success=0.00
+[rainbow|LunarLander-v3|seed 1000] step 12000: eval mean_return=-110.084 success=0.00
+[rainbow|LunarLander-v3|seed 1000] step 16000: eval mean_return=-96.589 success=0.00
+[rainbow|LunarLander-v3|seed 1000] step 20000: eval mean_return=-69.274 success=0.00
+[rainbow|LunarLander-v3|seed 1000] completed: final(last) mean_return=-45.606 success_rate=0.10

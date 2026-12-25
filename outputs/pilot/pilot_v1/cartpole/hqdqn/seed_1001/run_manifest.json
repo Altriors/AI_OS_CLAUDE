@@ -1,0 +1,98 @@
+{
+  "algo": "hqdqn",
+  "arm": null,
+  "audit": {
+    "agent_class": "HQDQNAgent",
+    "algo": "hqdqn",
+    "dueling_streams_present": false,
+    "n_classical_parameters": 17678,
+    "n_parameters": 17702,
+    "n_quantum_parameters": 24,
+    "n_trainable_parameters": 17702,
+    "network_class": "HybridQuantumQNetwork",
+    "noisy_layers": 0,
+    "nstep_gamma": 0.99,
+    "nstep_window": 1,
+    "prioritized_replay": false,
+    "quantum_circuit": {
+      "ansatz": "strongly_entangling",
+      "diff_method": "backprop",
+      "embedding_rotation": "Y",
+      "measurement": "z",
+      "n_circuits": 1,
+      "n_layers": 2,
+      "n_qubits": 4,
+      "reupload": false,
+      "simulator": "pennylane default.qubit (classical simulation)",
+      "weights_trainable": true
+    },
+    "replay_buffer_class": "UniformReplayBuffer",
+    "target_rule_probe": "dqn_target (max of target network)"
+  },
+  "canonical_algorithm": true,
+  "config_hash": "58cd9dd4c6988da299f94050002e6a38f40b886b569050d4f1ebc9db18246019",
+  "created_at": "2026-12-03T18:19:39",
+  "env": "CartPole-v1",
+  "env_slug": "cartpole",
+  "env_steps": 20000,
+  "episodes": 361,
+  "experiment_name": "pilot_v1",
+  "files": {
+    "checkpoints/best.pt": {
+      "bytes": 76425,
+      "sha256": "b635a9452f5f46d5107798e84ca81eb1deadd9ae1a251fe8176b4377cb2e1606"
+    },
+    "checkpoints/last.pt": {
+      "bytes": 1697369,
+      "sha256": "f11553ddb8bafd13d3b705d70b38399329d49a0411835b3ced09a244dd620f2d"
+    },
+    "config.yaml": {
+      "bytes": 1575,
+      "sha256": "9f6351d82360a172621b2c4f3424ac6c40b1330537d2d44b3d75ee8c046d92b6"
+    },
+    "episodes.csv": {
+      "bytes": 13195,
+      "sha256": "274afbec4549009e7a46135d51042877d5ea7a6b7e0735d021b2a41ebc65d300"
+    },
+    "eval.csv": {
+      "bytes": 444,
+      "sha256": "99a9544763724129718db3780952bda862eaa318a713d05fb1473e9d610b9bb5"
+    },
+    "final_eval.json": {
+      "bytes": 2071,
+      "sha256": "870c19c7d0f9546ad96808304b0cfa72f71f1dfb4908e35bef18068016a9e199"
+    },
+    "train_log.csv": {
+      "bytes": 2163,
+      "sha256": "d8814d85d99f6cff9d974a66f7bbcb7670948fec7f151a21366dc778e91d0bf8"
+    }
+  },
+  "finished_at": "2026-12-03T19:09:04",
+  "gradient_updates": 19001,
+  "kind": "pilot",
+  "n_parameters": 17702,
+  "n_quantum_parameters": 24,
+  "n_trainable_parameters": 17702,
+  "resume_steps": [],
+  "resumed_without_replay": false,
+  "runtime_seconds": {
+    "eval": 170.634,
+    "io": 0.074,
+    "total": 2965.016,
+    "train": 2794.154
+  },
+  "schema_version": 1,
+  "seed": 1001,
+  "software": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "pennylane": "0.45.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "pyyaml": "6.0.4",
+    "torch": "2.15.0+cpu"
+  },
+  "status": "completed",
+  "total_steps_budget": 20000,
+  "updated_at": "2026-12-03T19:09:04"
+}

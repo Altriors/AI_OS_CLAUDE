@@ -1,0 +1,12 @@
+[rainbow|Maze V2|seed 1] step 0: eval mean_return=-5.860 success=0.00
+[rainbow|Maze V2|seed 1] step 4000: eval mean_return=-5.940 success=0.00
+[rainbow|Maze V2|seed 1] step 8000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 12000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 16000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 20000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 24000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 28000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 32000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 36000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] step 40000: eval mean_return=0.740 success=1.00
+[rainbow|Maze V2|seed 1] completed: final(last) mean_return=0.740 success_rate=1.00

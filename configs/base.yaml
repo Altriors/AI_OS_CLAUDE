@@ -1,0 +1,24 @@
+# Shared defaults. Layering order: base < envs/<env>.yaml < algos/<algo>.yaml < env per_algo block < experiment overrides < --set.
+# HYPERPARAMETERS BELOW ARE UNTUNED DESIGN CHOICES (see docs/METHODOLOGY.md), not published values.
+experiment:
+  output_root: outputs
+  device: cpu            # cpu | cuda | auto  (hqdqn requires cpu)
+agent:
+  hidden_sizes: [128, 128]
+  gamma: 0.99
+  optimizer: adam
+  batch_size: 64
+  train_freq: 1          # one learning phase every N environment steps
+  gradient_steps: 1      # gradient updates per learning phase
+  grad_clip_norm: 10.0
+  target_update:
+    mode: hard           # hard | soft
+    interval: 500        # measured in GRADIENT UPDATES
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+train:
+  save_replay_in_checkpoint: true
+evaluation:
+  episodes: 10           # periodic evaluation (fixed seeds per run, shared across algorithms)
+  final_episodes: 30     # final evaluation on a separate seed stream
+  epsilon: 0.0

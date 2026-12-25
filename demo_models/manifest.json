@@ -1,0 +1,1000 @@
+{
+  "models": [
+    {
+      "algo": "dqn",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "DQNAgent",
+        "algo": "dqn",
+        "dueling_streams_present": false,
+        "n_classical_parameters": 17410,
+        "n_parameters": 17410,
+        "n_quantum_parameters": 0,
+        "n_trainable_parameters": 17410,
+        "network_class": "MLPQNetwork",
+        "noisy_layers": 0,
+        "nstep_gamma": 0.99,
+        "nstep_window": 1,
+        "prioritized_replay": false,
+        "replay_buffer_class": "UniformReplayBuffer",
+        "target_rule_probe": "dqn_target (max of target network)"
+      },
+      "checkpoint": "cartpole_dqn_s2000.pt",
+      "checkpoint_sha256": "0d9418d8656a73d7a2b5816c89baaf10f461d771046c1223d287fec206ca8503",
+      "config_hash": "c6a9474d3d02f0229015fe1fcb3cc4c39c49d82acf6512c3188813f1860624aa",
+      "curve": [
+        {
+          "mean_return": 9.4,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 208.6,
+          "step": 5000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 96.9,
+          "step": 10000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 103.6,
+          "step": 15000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 85.4,
+          "step": 20000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 14.4,
+          "step": 25000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 66.7,
+          "step": 30000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 88.8,
+          "step": 35000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 68.3,
+          "step": 40000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 37.9,
+          "step": 45000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 90.5,
+          "step": 50000,
+          "success_rate": 0.0
+        }
+      ],
+      "env": "cartpole",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 0.0648688334071839,
+        "mean_length": 90.4,
+        "mean_return": 90.4,
+        "returns": [
+          89.0,
+          89.0,
+          93.0,
+          87.0,
+          88.0,
+          90.0,
+          91.0,
+          89.0,
+          91.0,
+          87.0,
+          93.0,
+          89.0,
+          91.0,
+          92.0,
+          93.0,
+          89.0,
+          92.0,
+          92.0,
+          89.0,
+          89.0,
+          87.0,
+          86.0,
+          87.0,
+          93.0,
+          95.0,
+          95.0,
+          89.0,
+          90.0,
+          88.0,
+          86.0,
+          91.0,
+          88.0,
+          94.0,
+          90.0,
+          92.0,
+          88.0,
+          92.0,
+          93.0,
+          94.0,
+          88.0,
+          94.0,
+          91.0,
+          88.0,
+          90.0,
+          87.0,
+          92.0,
+          93.0,
+          92.0,
+          90.0,
+          94.0
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 2.4576411454889016,
+        "success_rate": 0.0
+      },
+      "id": "cartpole_dqn_s2000",
+      "n_parameters": 17410,
+      "n_quantum_parameters": 0,
+      "notes": "trained in a shared 1-core sandbox; train_seconds approximate",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v470-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.14.1"
+      },
+      "total_steps": 50000,
+      "train_seconds": 76.191,
+      "trained_at": "2026-11-15T12:31:23",
+      "wall_seconds_total": 82.56712484359741
+    },
+    {
+      "algo": "double_dqn",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "DoubleDQNAgent",
+        "algo": "double_dqn",
+        "dueling_streams_present": false,
+        "n_classical_parameters": 17410,
+        "n_parameters": 17410,
+        "n_quantum_parameters": 0,
+        "n_trainable_parameters": 17410,
+        "network_class": "MLPQNetwork",
+        "noisy_layers": 0,
+        "nstep_gamma": 0.99,
+        "nstep_window": 1,
+        "prioritized_replay": false,
+        "replay_buffer_class": "UniformReplayBuffer",
+        "target_rule_probe": "double_dqn_target (online selects, target evaluates)"
+      },
+      "checkpoint": "cartpole_double_dqn_s2000.pt",
+      "checkpoint_sha256": "439c9bed6856155df6c6e43786e248e074f04b14e39ff3a44c42c87bc9c69957",
+      "config_hash": "5c4cb1fb973097072cc2fe70c1179d1d8de0d22404da2f1cce9fe3476eeab57e",
+      "curve": [
+        {
+          "mean_return": 9.4,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 134.9,
+          "step": 5000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 73.0,
+          "step": 10000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 89.2,
+          "step": 15000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 109.9,
+          "step": 20000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 105.7,
+          "step": 25000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 225.6,
+          "step": 30000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 276.4,
+          "step": 35000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 40000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 361.9,
+          "step": 45000,
+          "success_rate": 0.7
+        },
+        {
+          "mean_return": 90.0,
+          "step": 50000,
+          "success_rate": 0.0
+        }
+      ],
+      "env": "cartpole",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 0.05715193295208539,
+        "mean_length": 87.4,
+        "mean_return": 87.4,
+        "returns": [
+          89.0,
+          89.0,
+          92.0,
+          88.0,
+          88.0,
+          90.0,
+          17.0,
+          89.0,
+          90.0,
+          86.0,
+          92.0,
+          89.0,
+          91.0,
+          91.0,
+          93.0,
+          88.0,
+          92.0,
+          91.0,
+          88.0,
+          89.0,
+          87.0,
+          86.0,
+          86.0,
+          92.0,
+          105.0,
+          94.0,
+          88.0,
+          89.0,
+          88.0,
+          86.0,
+          92.0,
+          88.0,
+          95.0,
+          90.0,
+          91.0,
+          89.0,
+          92.0,
+          94.0,
+          94.0,
+          87.0,
+          94.0,
+          91.0,
+          88.0,
+          90.0,
+          88.0,
+          91.0,
+          18.0,
+          91.0,
+          90.0,
+          94.0
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 14.608216865860118,
+        "success_rate": 0.0
+      },
+      "id": "cartpole_double_dqn_s2000",
+      "n_parameters": 17410,
+      "n_quantum_parameters": 0,
+      "notes": "",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.15.0"
+      },
+      "total_steps": 50000,
+      "train_seconds": 69.989,
+      "trained_at": "2026-12-03T10:11:16",
+      "wall_seconds_total": 74.18205785751343
+    },
+    {
+      "algo": "rainbow",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "RainbowAgent",
+        "algo": "rainbow",
+        "atoms": 51,
+        "c51_projection_calls_in_loss": 1,
+        "dueling_streams_present": true,
+        "n_classical_parameters": 122674,
+        "n_parameters": 122674,
+        "n_quantum_parameters": 0,
+        "n_trainable_parameters": 122674,
+        "network_class": "RainbowNetwork",
+        "noisy_layers": 4,
+        "nstep_gamma": 0.99,
+        "nstep_window": 3,
+        "prioritized_replay": true,
+        "replay_buffer_class": "PrioritizedReplayBuffer",
+        "support": [
+          0.0,
+          100.0
+        ]
+      },
+      "checkpoint": "cartpole_rainbow_s2000.pt",
+      "checkpoint_sha256": "21f024e5f06074c9690f85962423dd0bfbbcca9de113d5af5057817aa39b5dd6",
+      "config_hash": "d5c012f5c35d49a04ff203448fc9888faecd4117834dbee08d3f17775e9f1c3b",
+      "curve": [
+        {
+          "mean_return": 9.4,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 402.6,
+          "step": 5000,
+          "success_rate": 0.4
+        },
+        {
+          "mean_return": 449.7,
+          "step": 10000,
+          "success_rate": 0.8
+        },
+        {
+          "mean_return": 463.4,
+          "step": 15000,
+          "success_rate": 0.8
+        },
+        {
+          "mean_return": 499.1,
+          "step": 20000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 25000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 30000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 35000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 40000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 45000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 500.0,
+          "step": 50000,
+          "success_rate": 1.0
+        }
+      ],
+      "env": "cartpole",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 0.1462794134006117,
+        "mean_length": 500.0,
+        "mean_return": 500.0,
+        "returns": [
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0,
+          500.0
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 0.0,
+        "success_rate": 1.0
+      },
+      "id": "cartpole_rainbow_s2000",
+      "n_parameters": 122674,
+      "n_quantum_parameters": 0,
+      "notes": "",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.15.0"
+      },
+      "total_steps": 50000,
+      "train_seconds": 258.529,
+      "trained_at": "2026-12-03T10:15:56",
+      "wall_seconds_total": 276.11548233032227
+    },
+    {
+      "algo": "dqn",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "DQNAgent",
+        "algo": "dqn",
+        "dueling_streams_present": false,
+        "n_classical_parameters": 18180,
+        "n_parameters": 18180,
+        "n_quantum_parameters": 0,
+        "n_trainable_parameters": 18180,
+        "network_class": "MLPQNetwork",
+        "noisy_layers": 0,
+        "nstep_gamma": 0.99,
+        "nstep_window": 1,
+        "prioritized_replay": false,
+        "replay_buffer_class": "UniformReplayBuffer",
+        "target_rule_probe": "dqn_target (max of target network)"
+      },
+      "checkpoint": "maze_v2_dqn_s2000.pt",
+      "checkpoint_sha256": "3bc11af794902626b96e54e5a4afe398bddc871b8be6426a6763a0c2e456fa4b",
+      "config_hash": "b66a70b5b579e53c18dc9b5c1a72af550e7aa3a6923f5877498544b3554ff456",
+      "curve": [
+        {
+          "mean_return": -6.000000000000005,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 4000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 8000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 12000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 16000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 20000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 24000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 28000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 32000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 36000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 40000,
+          "success_rate": 1.0
+        }
+      ],
+      "env": "maze_v2",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 0.057072815833123514,
+        "mean_length": 24.0,
+        "mean_return": 0.7599999999999999,
+        "returns": [
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 0.0,
+        "success_rate": 1.0
+      },
+      "id": "maze_v2_dqn_s2000",
+      "n_parameters": 18180,
+      "n_quantum_parameters": 0,
+      "notes": "",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.15.0"
+      },
+      "total_steps": 40000,
+      "train_seconds": 60.204,
+      "trained_at": "2026-12-03T10:17:01",
+      "wall_seconds_total": 62.68127751350403
+    },
+    {
+      "algo": "hqdqn",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "HQDQNAgent",
+        "algo": "hqdqn",
+        "dueling_streams_present": false,
+        "n_classical_parameters": 17678,
+        "n_parameters": 17702,
+        "n_quantum_parameters": 24,
+        "n_trainable_parameters": 17702,
+        "network_class": "HybridQuantumQNetwork",
+        "noisy_layers": 0,
+        "nstep_gamma": 0.99,
+        "nstep_window": 1,
+        "prioritized_replay": false,
+        "quantum_circuit": {
+          "ansatz": "strongly_entangling",
+          "diff_method": "backprop",
+          "embedding_rotation": "Y",
+          "measurement": "z",
+          "n_circuits": 1,
+          "n_layers": 2,
+          "n_qubits": 4,
+          "reupload": false,
+          "simulator": "pennylane default.qubit (classical simulation)",
+          "weights_trainable": true
+        },
+        "replay_buffer_class": "UniformReplayBuffer",
+        "target_rule_probe": "dqn_target (max of target network)"
+      },
+      "checkpoint": "cartpole_hqdqn_s2000.pt",
+      "checkpoint_sha256": "09e9b81c6e8e0e7474308ac10c3df9bdb99664eb32c4bb109d03ad1326d88d96",
+      "config_hash": "2eceeff364eb0f30fd657273847029f703b6cc5622ac70a09a569a278e3f1c7a",
+      "curve": [
+        {
+          "mean_return": 9.4,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 30.8,
+          "step": 5000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 269.8,
+          "step": 10000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 160.5,
+          "step": 15000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 125.3,
+          "step": 20000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 147.3,
+          "step": 25000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 71.9,
+          "step": 30000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 178.8,
+          "step": 35000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 455.7,
+          "step": 40000,
+          "success_rate": 0.8
+        },
+        {
+          "mean_return": 500.0,
+          "step": 45000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 243.2,
+          "step": 50000,
+          "success_rate": 0.0
+        }
+      ],
+      "env": "cartpole",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 4.543221650587917,
+        "mean_length": 277.38,
+        "mean_return": 277.38,
+        "returns": [
+          160.0,
+          150.0,
+          254.0,
+          158.0,
+          500.0,
+          217.0,
+          287.0,
+          303.0,
+          232.0,
+          136.0,
+          500.0,
+          219.0,
+          253.0,
+          275.0,
+          250.0,
+          500.0,
+          349.0,
+          500.0,
+          161.0,
+          189.0,
+          133.0,
+          141.0,
+          145.0,
+          224.0,
+          500.0,
+          500.0,
+          500.0,
+          237.0,
+          178.0,
+          143.0,
+          262.0,
+          151.0,
+          349.0,
+          199.0,
+          273.0,
+          162.0,
+          346.0,
+          402.0,
+          315.0,
+          141.0,
+          500.0,
+          253.0,
+          149.0,
+          500.0,
+          150.0,
+          267.0,
+          500.0,
+          256.0,
+          166.0,
+          234.0
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 127.80358210942289,
+        "success_rate": 0.2
+      },
+      "id": "cartpole_hqdqn_s2000",
+      "n_parameters": 17702,
+      "n_quantum_parameters": 24,
+      "notes": "",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.15.0"
+      },
+      "total_steps": 50000,
+      "train_seconds": 907.075,
+      "trained_at": "2026-12-03T10:36:29",
+      "wall_seconds_total": 1164.3229956626892
+    },
+    {
+      "algo": "hqdqn",
+      "attempts": 1,
+      "audit": {
+        "agent_class": "HQDQNAgent",
+        "algo": "hqdqn",
+        "dueling_streams_present": false,
+        "n_classical_parameters": 18200,
+        "n_parameters": 18224,
+        "n_quantum_parameters": 24,
+        "n_trainable_parameters": 18224,
+        "network_class": "HybridQuantumQNetwork",
+        "noisy_layers": 0,
+        "nstep_gamma": 0.99,
+        "nstep_window": 1,
+        "prioritized_replay": false,
+        "quantum_circuit": {
+          "ansatz": "strongly_entangling",
+          "diff_method": "backprop",
+          "embedding_rotation": "Y",
+          "measurement": "z",
+          "n_circuits": 1,
+          "n_layers": 2,
+          "n_qubits": 4,
+          "reupload": false,
+          "simulator": "pennylane default.qubit (classical simulation)",
+          "weights_trainable": true
+        },
+        "replay_buffer_class": "UniformReplayBuffer",
+        "target_rule_probe": "dqn_target (max of target network)"
+      },
+      "checkpoint": "maze_v2_hqdqn_s2000.pt",
+      "checkpoint_sha256": "20da064a7bd353ed231ccd684c18302a06405228141076da7a0653e72118f1f0",
+      "config_hash": "3701e7774742e4be838ede8fa080692a81c31a7e388e9f6a759f9aecf7d2a974",
+      "curve": [
+        {
+          "mean_return": -6.000000000000005,
+          "step": 0,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 4000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -2.000000000000001,
+          "step": 8000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": -5.960000000000005,
+          "step": 12000,
+          "success_rate": 0.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 16000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 20000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 24000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 28000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 32000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 36000,
+          "success_rate": 1.0
+        },
+        {
+          "mean_return": 0.7599999999999999,
+          "step": 40000,
+          "success_rate": 1.0
+        }
+      ],
+      "env": "maze_v2",
+      "eval": {
+        "episodes": 50,
+        "infer_ms_mean": 4.485848166669181,
+        "mean_length": 24.0,
+        "mean_return": 0.7599999999999999,
+        "returns": [
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999,
+          0.7599999999999999
+        ],
+        "seed_stream": "demo_export_eval",
+        "std_return": 0.0,
+        "success_rate": 1.0
+      },
+      "id": "maze_v2_hqdqn_s2000",
+      "n_parameters": 18224,
+      "n_quantum_parameters": 24,
+      "notes": "rerun after the first process was killed by a sandbox recycle at step ~8000; the interrupted run was never registered",
+      "seed": 2000,
+      "selection": "final (last) checkpoint of one training run; no best-checkpoint selection",
+      "software": {
+        "gymnasium": "1.4.0",
+        "numpy": "2.4.6",
+        "pennylane": "0.45.1",
+        "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+        "python": "3.11.18",
+        "pyyaml": "6.0.3",
+        "torch": "2.15.0"
+      },
+      "total_steps": 40000,
+      "train_seconds": 733.8,
+      "trained_at": "2026-12-03T10:57:53",
+      "wall_seconds_total": 791.2145838737488
+    }
+  ],
+  "schema_version": 1
+}

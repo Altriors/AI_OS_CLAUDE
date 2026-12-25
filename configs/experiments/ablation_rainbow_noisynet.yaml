@@ -1,0 +1,17 @@
+# SEPARATE ABLATION (not part of formal.yaml, not one of the 80 formal runs): the ORIGINAL NoisyNet-only Rainbow configuration.
+# Canonical (formal) Rainbow now explores epsilon-greedy. This spec re-creates the original configuration EXACTLY (its config hash equals the
+# hash of the historical runs; see tests/test_rainbow_exploration.py) so it can be compared with the canonical Rainbow on any environment.
+# Seeds 0-4 = the formal seeds, so every NoisyNet-only run pairs seed-for-seed with the canonical formal Rainbow. Allowed only because the experiment name
+# starts with "ablation_" (config.seed_is_reserved_for); output goes to outputs/pilot/ablation_rainbow_noisynet_v1, never to outputs/formal or pilot_v1.
+# The 5 historical NoisyNet Maze V2 runs (formal seeds 0-4) are a separate, already existing record: archive them, do not overwrite them.
+# Report these runs as "Rainbow (NoisyNet-only), ablation". Cost: see `python scripts/estimate_cost.py --spec <this file>`.
+#   python scripts/run_experiments.py --spec configs/experiments/ablation_rainbow_noisynet.yaml --dry-run
+#   python scripts/run_experiments.py --spec configs/experiments/ablation_rainbow_noisynet.yaml --envs maze_v2
+experiment:
+  name: ablation_rainbow_noisynet_v1
+  kind: pilot
+  seeds: [0, 1, 2, 3, 4]
+  environments: [cartpole, lunarlander, maze_v2, mountaincar]
+arms:
+  - {name: rainbow_noisynet, algo: rainbow, set: ["agent.noisy=true", "agent.epsilon_start=0.0", "agent.epsilon_end=0.0"]}
+overrides: {}

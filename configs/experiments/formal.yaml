@@ -1,0 +1,9 @@
+# FORMAL Phase-4 benchmark. Requires explicit authorization: run_experiments.py --authorize-formal.
+# The seeds below are RESERVED: no dev/pilot run may use them (enforced in code).
+experiment:
+  name: formal_v1
+  kind: formal
+  seeds: [0, 1, 2, 3, 4]
+  algorithms: [dqn, double_dqn, hqdqn, rainbow]
+  environments: [cartpole, lunarlander, maze_v2, mountaincar]
+overrides: {}

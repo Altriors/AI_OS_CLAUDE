@@ -1,0 +1,31 @@
+--- START 22:24:39 ---
+Run directory: D:\PROJECTS\ps\uhqdqn_project\demo_runs\dev\live_run-2e08e1c3\maze_v2\double_dqn\seed_3000
+[double_dqn|Maze V2|seed 3000] step 0: eval mean_return=-5.940 success=0.00
+[double_dqn|Maze V2|seed 3000] step 625: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 1250: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 1875: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 2500: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 3125: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 3750: eval mean_return=-2.000 success=0.00
+[double_dqn|Maze V2|seed 3000] step 4375: eval mean_return=-2.000 success=0.00
+Traceback (most recent call last):
+  File "D:\PROJECTS\ps\uhqdqn_project\scripts\train.py", line 49, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\PROJECTS\ps\uhqdqn_project\scripts\train.py", line 37, in main
+    authorize_formal=a.authorize_formal, verbose=not a.quiet).run()
+                                                              ^^^^^
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\training.py", line 161, in run
+    return self._run_locked(resuming)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\training.py", line 209, in _run_locked
+    self._train_loop()
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\training.py", line 290, in _train_loop
+    self._write_progress(row)
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\training.py", line 330, in _write_progress
+    atomic_write_json(self.run_dir / "progress.json", {
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\io_utils.py", line 39, in atomic_write_json
+    atomic_write(path, lambda f: f.write(json.dumps(obj, indent=2, sort_keys=True, default=str)), mode="w")
+  File "D:\PROJECTS\ps\uhqdqn_project\src\uhqdqn\io_utils.py", line 31, in atomic_write
+    os.replace(tmp, path)
+PermissionError: [WinError 5] Access is denied: 'D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\dev\\live_run-2e08e1c3\\maze_v2\\double_dqn\\seed_3000\\progress.json.hxpm77sl.tmp' -> 'D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\dev\\live_run-2e08e1c3\\maze_v2\\double_dqn\\seed_3000\\progress.json'

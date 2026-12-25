@@ -1,0 +1,139 @@
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lllllllll}
+\toprule
+env & algo & n\_seeds & return\_mean & return\_std & return\_ci\_low & return\_ci\_high & success\_mean & runtime\_train\_s\_mean \\
+\midrule
+cartpole & dqn & 2 & 128 & 9.19 & 122 & 135 & 0 & 108 \\
+cartpole & double\_dqn & 2 & 121 & 12.1 & 112 & 129 & 0 & 145 \\
+cartpole & hqdqn & 2 & 47 & 23.3 & 30.5 & 63.4 & 0 & 2.62e+03 \\
+cartpole & rainbow & 2 & 487 & 19 & 473 & 500 & 0.9 & 540 \\
+lunarlander & dqn & 2 & -141 & 29.8 & -162 & -120 & 0 & 26.6 \\
+lunarlander & double\_dqn & 2 & -148 & 30.9 & -169 & -126 & 0 & 28 \\
+lunarlander & hqdqn & 2 & -886 & 176 & -1.01e+03 & -762 & 0 & 440 \\
+lunarlander & rainbow & 2 & -53.1 & 10.6 & -60.7 & -45.6 & 0.05 & 140 \\
+maze\_v2 & dqn & 2 & -0.62 & 1.95 & -2 & 0.76 & 0.5 & 128 \\
+maze\_v2 & double\_dqn & 2 & 0.76 & 0 & 0.76 & 0.76 & 1 & 143 \\
+maze\_v2 & hqdqn & 2 & -2 & 0 & -2 & -2 & 0 & 1.05e+03 \\
+maze\_v2 & rainbow & 2 & -0.63 & 1.94 & -2 & 0.74 & 0.5 & 303 \\
+mountaincar & dqn & 2 & -200 & 0 & -200 & -200 & 0 & 43.6 \\
+mountaincar & double\_dqn & 2 & -200 & 0 & -200 & -200 & 0 & 36.6 \\
+mountaincar & hqdqn & 2 & -200 & 0 & -200 & -200 & 0 & 647 \\
+mountaincar & rainbow & 2 & -200 & 0 & -200 & -200 & 0 & 190 \\
+\bottomrule
+\end{tabular}
+\caption{Final evaluation of the last checkpoint: mean over seeds (std across seeds, 95\% bootstrap CI).}
+\label{tab:final-performance}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lllllllll}
+\toprule
+env & a & b & n\_pairs & mean\_diff\_a\_minus\_b & wins\_a & wins\_b & p\_exact\_two\_sided & min\_attainable\_p \\
+\midrule
+cartpole & dqn & double\_dqn & 2 & 7.35 & 1 & 1 & 1 & 0.5 \\
+cartpole & dqn & hqdqn & 2 & 81.1 & 2 & 0 & 0.5 & 0.5 \\
+cartpole & dqn & rainbow & 2 & -358 & 0 & 2 & 0.5 & 0.5 \\
+cartpole & double\_dqn & hqdqn & 2 & 73.8 & 2 & 0 & 0.5 & 0.5 \\
+cartpole & double\_dqn & rainbow & 2 & -366 & 0 & 2 & 0.5 & 0.5 \\
+cartpole & hqdqn & rainbow & 2 & -440 & 0 & 2 & 0.5 & 0.5 \\
+lunarlander & dqn & double\_dqn & 2 & 6.97 & 2 & 0 & 0.5 & 0.5 \\
+lunarlander & dqn & hqdqn & 2 & 746 & 2 & 0 & 0.5 & 0.5 \\
+lunarlander & dqn & rainbow & 2 & -87.5 & 0 & 2 & 0.5 & 0.5 \\
+lunarlander & double\_dqn & hqdqn & 2 & 739 & 2 & 0 & 0.5 & 0.5 \\
+lunarlander & double\_dqn & rainbow & 2 & -94.5 & 0 & 2 & 0.5 & 0.5 \\
+lunarlander & hqdqn & rainbow & 2 & -833 & 0 & 2 & 0.5 & 0.5 \\
+maze\_v2 & dqn & double\_dqn & 2 & -1.38 & 0 & 1 & 1 & 0.5 \\
+maze\_v2 & dqn & hqdqn & 2 & 1.38 & 1 & 0 & 1 & 0.5 \\
+maze\_v2 & dqn & rainbow & 2 & 0.01 & 1 & 1 & 1 & 0.5 \\
+maze\_v2 & double\_dqn & hqdqn & 2 & 2.76 & 2 & 0 & 0.5 & 0.5 \\
+maze\_v2 & double\_dqn & rainbow & 2 & 1.39 & 2 & 0 & 0.5 & 0.5 \\
+maze\_v2 & hqdqn & rainbow & 2 & -1.37 & 0 & 1 & 1 & 0.5 \\
+mountaincar & dqn & double\_dqn & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+mountaincar & dqn & hqdqn & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+mountaincar & dqn & rainbow & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+mountaincar & double\_dqn & hqdqn & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+mountaincar & double\_dqn & rainbow & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+mountaincar & hqdqn & rainbow & 2 & 0 & 0 & 0 & 1 & 0.5 \\
+\bottomrule
+\end{tabular}
+\caption{Paired differences between algorithms (same seeds) with exact sign-flip p-values.}
+\label{tab:paired-exact}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llllllll}
+\toprule
+env & algo & n\_runs & runtime\_total\_s\_mean & train\_s\_per\_1k\_steps & inference\_ms\_per\_action & n\_parameters & runtime\_relative\_to\_dqn \\
+\midrule
+cartpole & dqn & 2 & 113 & 5.42 & 0.53 & 1.74e+04 & 1 \\
+cartpole & double\_dqn & 2 & 149 & 7.25 & 0.305 & 1.74e+04 & 1.32 \\
+cartpole & hqdqn & 2 & 2.82e+03 & 131 & 22 & 1.77e+04 & 25 \\
+cartpole & rainbow & 2 & 566 & 27 & 1.49 & 1.23e+05 & 5.03 \\
+lunarlander & dqn & 2 & 34.3 & 1.33 & 0.107 & 1.82e+04 & 1 \\
+lunarlander & double\_dqn & 2 & 34.9 & 1.4 & 0.112 & 1.82e+04 & 1.02 \\
+lunarlander & hqdqn & 2 & 494 & 22 & 7.39 & 1.82e+04 & 14.4 \\
+lunarlander & rainbow & 2 & 146 & 6.99 & 0.321 & 2.14e+05 & 4.27 \\
+maze\_v2 & dqn & 2 & 132 & 6.4 & 0.37 & 1.82e+04 & 1 \\
+maze\_v2 & double\_dqn & 2 & 146 & 7.15 & 0.519 & 1.82e+04 & 1.11 \\
+maze\_v2 & hqdqn & 2 & 1.2e+03 & 52.6 & 14.5 & 1.82e+04 & 9.07 \\
+maze\_v2 & rainbow & 2 & 308 & 15.1 & 0.812 & 1.5e+05 & 2.34 \\
+mountaincar & dqn & 2 & 45.7 & 2.18 & 0.137 & 1.73e+04 & 1 \\
+mountaincar & double\_dqn & 2 & 38.5 & 1.83 & 0.13 & 1.73e+04 & 0.842 \\
+mountaincar & hqdqn & 2 & 740 & 32.4 & 9.2 & 1.75e+04 & 16.2 \\
+mountaincar & rainbow & 2 & 194 & 9.51 & 0.304 & 1.36e+05 & 4.25 \\
+\bottomrule
+\end{tabular}
+\caption{Computational cost (wall-clock on the machine that ran the experiments).}
+\label{tab:cost}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llllllll}
+\toprule
+env & algo & metric & n\_seeds & best\_seed & best\_value & worst\_seed & worst\_value \\
+\midrule
+cartpole & dqn & mean\_return & 2 & 1001 & 135 & 1000 & 122 \\
+cartpole & double\_dqn & mean\_return & 2 & 1000 & 129 & 1001 & 112 \\
+cartpole & hqdqn & mean\_return & 2 & 1001 & 63.4 & 1000 & 30.5 \\
+cartpole & rainbow & mean\_return & 2 & 1000 & 500 & 1001 & 473 \\
+lunarlander & dqn & mean\_return & 2 & 1000 & -120 & 1001 & -162 \\
+lunarlander & double\_dqn & mean\_return & 2 & 1000 & -126 & 1001 & -169 \\
+lunarlander & hqdqn & mean\_return & 2 & 1001 & -762 & 1000 & -1.01e+03 \\
+lunarlander & rainbow & mean\_return & 2 & 1000 & -45.6 & 1001 & -60.7 \\
+maze\_v2 & dqn & mean\_return & 2 & 1000 & 0.76 & 1001 & -2 \\
+maze\_v2 & double\_dqn & mean\_return & 2 & 1000 & 0.76 & 1000 & 0.76 \\
+maze\_v2 & hqdqn & mean\_return & 2 & 1000 & -2 & 1000 & -2 \\
+maze\_v2 & rainbow & mean\_return & 2 & 1001 & 0.74 & 1000 & -2 \\
+mountaincar & dqn & mean\_return & 2 & 1000 & -200 & 1000 & -200 \\
+mountaincar & double\_dqn & mean\_return & 2 & 1000 & -200 & 1000 & -200 \\
+mountaincar & hqdqn & mean\_return & 2 & 1000 & -200 & 1000 & -200 \\
+mountaincar & rainbow & mean\_return & 2 & 1000 & -200 & 1000 & -200 \\
+cartpole & dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+cartpole & double\_dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+cartpole & hqdqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+cartpole & rainbow & success\_rate & 2 & 1000 & 1 & 1001 & 0.8 \\
+lunarlander & dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+lunarlander & double\_dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+lunarlander & hqdqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+lunarlander & rainbow & success\_rate & 2 & 1000 & 0.1 & 1001 & 0 \\
+maze\_v2 & dqn & success\_rate & 2 & 1000 & 1 & 1001 & 0 \\
+maze\_v2 & double\_dqn & success\_rate & 2 & 1000 & 1 & 1000 & 1 \\
+maze\_v2 & hqdqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+maze\_v2 & rainbow & success\_rate & 2 & 1001 & 1 & 1000 & 0 \\
+mountaincar & dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+mountaincar & double\_dqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+mountaincar & hqdqn & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+mountaincar & rainbow & success\_rate & 2 & 1000 & 0 & 1000 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Best and worst seed.}
+\label{tab:best-worst}
+\end{table}

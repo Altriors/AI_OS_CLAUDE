@@ -1,0 +1,86 @@
+{
+  "algo": "dqn",
+  "arm": null,
+  "audit": {
+    "agent_class": "DQNAgent",
+    "algo": "dqn",
+    "dueling_streams_present": false,
+    "n_classical_parameters": 17283,
+    "n_parameters": 17283,
+    "n_quantum_parameters": 0,
+    "n_trainable_parameters": 17283,
+    "network_class": "MLPQNetwork",
+    "noisy_layers": 0,
+    "nstep_gamma": 0.99,
+    "nstep_window": 1,
+    "prioritized_replay": false,
+    "replay_buffer_class": "UniformReplayBuffer",
+    "target_rule_probe": "dqn_target (max of target network)"
+  },
+  "canonical_algorithm": true,
+  "config_hash": "82d0f198032705c6def02669cb3aa1156b9bcff6b24509ff81f0e49e1992e06f",
+  "created_at": "2026-12-03T20:48:36",
+  "env": "MountainCar-v0",
+  "env_slug": "mountaincar",
+  "env_steps": 20000,
+  "episodes": 100,
+  "experiment_name": "pilot_v1",
+  "files": {
+    "checkpoints/best.pt": {
+      "bytes": 73941,
+      "sha256": "6ec20b1ae67c8968a665eaed50c6e1392bc03b6d7bef5a08b7704b23dc69eded"
+    },
+    "checkpoints/last.pt": {
+      "bytes": 1263302,
+      "sha256": "94689f523bb1c3e443b5cb2aae52cf139630b54d154326a53b143c2a692c8d2a"
+    },
+    "config.yaml": {
+      "bytes": 1575,
+      "sha256": "2aa6ee7c86ccbb276fb2b38680a2bfd0d647f2810b724cbc4e539e05a17d8e37"
+    },
+    "episodes.csv": {
+      "bytes": 3756,
+      "sha256": "5aadba842f050bf0d004441f6829dd17e271ba4db55c7673d8ed6c7d5f1dd6bd"
+    },
+    "eval.csv": {
+      "bytes": 422,
+      "sha256": "ed0f33471ca389b22bf3b1f0146c35c240e63639b6a48089e85c5be22be56467"
+    },
+    "final_eval.json": {
+      "bytes": 2087,
+      "sha256": "df4071158b998687a68da72896c9b57dd47619dfd7e674520c2b57ac01a0d5eb"
+    },
+    "train_log.csv": {
+      "bytes": 2344,
+      "sha256": "0c677a4924ecb108aca027b3c28aa5c475cc7ac759eb91ca64b4b60c1fb1978e"
+    }
+  },
+  "finished_at": "2026-12-03T20:49:16",
+  "gradient_updates": 19001,
+  "kind": "pilot",
+  "n_parameters": 17283,
+  "n_quantum_parameters": 0,
+  "n_trainable_parameters": 17283,
+  "resume_steps": [],
+  "resumed_without_replay": false,
+  "runtime_seconds": {
+    "eval": 1.889,
+    "io": 0.029,
+    "total": 40.577,
+    "train": 38.571
+  },
+  "schema_version": 1,
+  "seed": 1001,
+  "software": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "pennylane": "0.45.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "pyyaml": "6.0.4",
+    "torch": "2.15.0+cpu"
+  },
+  "status": "completed",
+  "total_steps_budget": 20000,
+  "updated_at": "2026-12-03T20:49:16"
+}

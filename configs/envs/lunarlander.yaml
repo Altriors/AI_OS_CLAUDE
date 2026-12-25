@@ -1,0 +1,16 @@
+env:
+  name: LunarLander-v3
+  obs_scaling: none
+  success:                     # primary: return >= 200 (Gymnasium "solved" level). 'landed' rate is logged too.
+    criterion: return_threshold
+    return_threshold: 200.0
+train: {total_steps: 300000, eval_interval: 15000, checkpoint_interval: 30000, log_interval: 5000}
+agent:
+  lr: 0.0005
+  buffer_capacity: 100000
+  learning_starts: 5000
+  target_update: {interval: 500}
+  epsilon_decay_steps: 100000
+per_algo:
+  rainbow:
+    agent: {rainbow: {num_atoms: 101, v_min: -300.0, v_max: 300.0}}

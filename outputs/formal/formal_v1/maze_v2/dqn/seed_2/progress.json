@@ -1,0 +1,14 @@
+{
+  "best_eval_return": 0.7599999999999999,
+  "buffer_size": 20000,
+  "elapsed_s": 104.39,
+  "episodes": 1356,
+  "epsilon": 0.05,
+  "global_step": 40000,
+  "last_length": 26,
+  "last_return": 0.74,
+  "loss": "",
+  "status": "completed",
+  "total_steps": 40000,
+  "updates": 39501
+}

@@ -1,0 +1,4 @@
+[dqn|CartPole-v1|seed 3000] step 0: eval mean_return=8.333 success=0.00
+[dqn|CartPole-v1|seed 3000] step 625: eval mean_return=8.333 success=0.00
+[dqn|CartPole-v1|seed 3000] STOP file found: finishing the current step, then saving a resumable checkpoint
+[dqn|CartPole-v1|seed 3000] interrupted; resumable checkpoint written (use --resume)

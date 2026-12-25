@@ -1,0 +1,10 @@
+# PILOT runs: short, separate output tree (outputs/pilot/...), seeds disjoint from the formal seeds.
+experiment:
+  name: pilot_v1
+  kind: pilot
+  seeds: [1000, 1001]
+  algorithms: [dqn, double_dqn, hqdqn, rainbow]
+  environments: [cartpole, lunarlander, maze_v2, mountaincar]
+overrides:
+  train: {total_steps: 20000, eval_interval: 4000, checkpoint_interval: 10000, log_interval: 1000}
+  evaluation: {episodes: 5, final_episodes: 10}

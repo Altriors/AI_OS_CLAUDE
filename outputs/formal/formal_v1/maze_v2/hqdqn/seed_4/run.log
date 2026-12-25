@@ -1,0 +1,12 @@
+[hqdqn|Maze V2|seed 4] step 0: eval mean_return=-6.000 success=0.00
+[hqdqn|Maze V2|seed 4] step 4000: eval mean_return=-2.000 success=0.00
+[hqdqn|Maze V2|seed 4] step 8000: eval mean_return=-2.000 success=0.00
+[hqdqn|Maze V2|seed 4] step 12000: eval mean_return=-2.000 success=0.00
+[hqdqn|Maze V2|seed 4] step 16000: eval mean_return=-2.000 success=0.00
+[hqdqn|Maze V2|seed 4] step 20000: eval mean_return=0.740 success=1.00
+[hqdqn|Maze V2|seed 4] step 24000: eval mean_return=0.760 success=1.00
+[hqdqn|Maze V2|seed 4] step 28000: eval mean_return=0.760 success=1.00
+[hqdqn|Maze V2|seed 4] step 32000: eval mean_return=0.760 success=1.00
+[hqdqn|Maze V2|seed 4] step 36000: eval mean_return=0.760 success=1.00
+[hqdqn|Maze V2|seed 4] step 40000: eval mean_return=0.760 success=1.00
+[hqdqn|Maze V2|seed 4] completed: final(last) mean_return=0.760 success_rate=1.00

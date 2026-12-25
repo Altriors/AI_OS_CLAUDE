@@ -1,0 +1,1126 @@
+--- a/README.md
++++ b/README.md
+@@ -36,6 +36,11 @@
+ Linux/macOS: `pip install -r requirements.txt`, `python -m pytest`, `python scripts/demo.py`.
+ The PowerShell scripts were written but **not executed on Windows** by the author; report any failure.
+ 
++## Live monitor and benchmark dashboard
++`python scripts/demo.py` then open `#/monitor` (live training metrics and charts of runs started with the normal CLI) and `#/benchmark` (80-run formal matrix, pilot/formal
++results, algorithm and environment comparison). Read-only observer; see `docs/LIVE_MONITOR.md`. Formal readiness: `python scripts/formal_readiness.py` and
++`docs/FORMAL_BENCHMARK_READINESS.md`. Final analysis: `python scripts/analyze_formal.py --root outputs/formal/formal_v1 --out analysis/formal_v1 --expect-runs 80`.
++
+ ## Selecting experiments without editing code
+ `--algo {dqn,double_dqn,hqdqn,rainbow}`, `--env {cartpole,lunarlander,maze_v2,mountaincar}`, `--seed N`, `--total-steps N`,
+ `--set section.key=value` (repeatable, e.g. `--set quantum.n_qubits=6`). Every value is validated and flows into the component that uses it.
+--- a/dashboard/docs/API_CONTRACT.md
++++ b/dashboard/docs/API_CONTRACT.md
+@@ -56,3 +56,10 @@
+ 
+ ## Streaming behaviour
+ Frontend uses `EventSource` (SSE) with auto-reconnect; after 3 consecutive errors it falls back to polling the status/state endpoints every 1.5 s. (WebSocket can be added in `src/api/http.ts`.)
++
++## Addendum: experiment monitor endpoints (additive; independent of the `Api` interface and of the mock adapter)
++The Live Monitor and Benchmark pages use `src/api/monitor.ts` and the read-only `GET /api/monitor/*` routes documented in `docs/API_REFERENCE.md` and `docs/LIVE_MONITOR.md`.
++They have no mock implementation by design: these pages must never show synthetic data. Missing values are `null`.
++
++## Addendum: Quantum Inspector observation description
++`GET /api/inspect/observation` and the optional `rawObservation` field of `POST /api/inspect/forward` are additive. Their TypeScript shapes (`ObservationInfo`, `RawStage`, `ForwardArchitecture`) are declared in `src/api/types.ts`; all new fields are optional on existing types, so the mock adapter is unaffected.
+--- a/dashboard/src/App.tsx
++++ b/dashboard/src/App.tsx
+@@ -9,6 +9,8 @@
+ import Models from './features/Models';
+ import Experiments from './features/Experiments';
+ import About from './features/About';
++import Monitor from './features/Monitor';
++import Benchmark from './features/Benchmark';
+ 
+ const qc = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } } });
+ 
+@@ -25,6 +27,8 @@
+             <Route path="quantum" element={<Quantum />} />
+             <Route path="models" element={<Models />} />
+             <Route path="experiments" element={<Experiments />} />
++            <Route path="monitor" element={<Monitor />} />
++            <Route path="benchmark" element={<Benchmark />} />
+             <Route path="about" element={<About />} />
+           </Route>
+         </Routes>
+--- a/dashboard/src/api/http.ts
++++ b/dashboard/src/api/http.ts
+@@ -14,7 +14,11 @@
+       body: body !== undefined ? JSON.stringify(body) : undefined,
+       signal: ctl.signal,
+     });
+-    if (!r.ok) throw new Error(`${method} ${path} -> HTTP ${r.status}`);
++    if (!r.ok) {
++      // keep the backend's own explanation (e.g. "Observation must be 8 finite numbers for Maze V2 ...") instead of a bare status code
++      const detail = await r.json().then((b: { error?: string }) => b?.error, () => undefined);
++      throw new Error(`${method} ${path} -> HTTP ${r.status}${detail ? `: ${detail}` : ''}`);
++    }
+     return (await r.json()) as T;
+   } finally {
+     clearTimeout(t);
+--- a/dashboard/src/api/mock/index.ts
++++ b/dashboard/src/api/mock/index.ts
+@@ -240,6 +240,6 @@
+   },
+   recordings: () => delay({ source: S, items: [] }),
+   compare: (env, ids) => delay({ source: S, items: Object.values(RUNS).filter((r) => r.environment === env && (!ids?.length || ids.includes(r.runId))) }),
+-  forward: (r) => delay(forward(r.modelId, r.observation, r.shots), 250),
++  forward: (r) => delay(forward(r.modelId, r.observation ?? r.rawObservation ?? [], r.shots), 250),
+   circuit: (id) => delay(circuitDesc(id)),
+ };
+--- a/dashboard/src/api/types.ts
++++ b/dashboard/src/api/types.ts
+@@ -96,16 +96,37 @@
+   measurement?: string; parameters?: { name: string; value: number; trainable: boolean }[];
+   execution?: string; // e.g. "classical state-vector simulation"
+ }
+-export interface ForwardRequest { modelId: string; observation: number[]; shots?: number }
++// `observation` = the vector the NETWORK receives; `rawObservation` = the environment's own values (physical units where the environment is scaled for the network). Send one of them.
++export interface ForwardRequest { modelId: string; observation?: number[]; rawObservation?: number[]; shots?: number }
+ export interface VectorStage { values: number[]; labels?: string[]; note?: string }
++export interface ScalingInfo { applied: boolean; kind: string; note: string }
++/** Stage 1: the ENVIRONMENT's observation, with the labels/units the backend verified against the live environment. */
++export interface RawStage extends VectorStage {
++  dimension?: number; units?: string[]; kinds?: string[]; networkInput?: number[]; scaling?: ScalingInfo; representation?: string;
++  labelsVerified?: boolean; envName?: string; envSlug?: string; derived?: { agentCell: number[]; goalCell: number[]; note: string } | null;
++}
++export interface ForwardArchitecture {
++  rawDim: number; networkInputDim: number; scaling: string; encoderHidden: number[]; encoderOutDim: number; nQubits: number; nMeasurements: number;
++  decoderHidden: number[]; nActions: number; actionLabels: string[];
++}
++export interface ObservationFeature {
++  index: number; name: string; unit: string; kind: 'continuous' | 'binary'; description: string; networkLo: number; networkHi: number; rawLo: number | null; rawHi: number | null;
++}
++export interface ObservationInfo extends Sourced {
++  modelId: string; provenance: string; envSlug: string; envName: string; dimension: number; modelInputDim: number; matchesModel: boolean; labelsVerified: boolean;
++  representation: string; features: ObservationFeature[]; actions: string[]; scaling: ScalingInfo;
++  maze?: { rows: number; cols: number; walls: number[][]; start: number[]; goal: number[] };
++  sample: { seed: number; networkInput: number[]; raw: number[]; derived: { agentCell: number[]; goalCell: number[]; note: string } | null; note: string };
++}
+ export interface ForwardResult extends Sourced {
+   modelId: string; execution: string; // honest description, e.g. "classical state-vector simulation (PennyLane default.qubit)"
+   stages: {
+-    raw: VectorStage; preprocessed?: VectorStage; encoded?: VectorStage;
++    raw: RawStage; preprocessed?: VectorStage; encoded?: VectorStage;
+     measurement: { expectations?: number[]; probabilities?: number[]; basisLabels?: string[]; shots?: number | null; exact: boolean; note?: string };
+     decoded?: VectorStage;
+     qValues: VectorStage & { selectedAction?: number };
+   };
++  architecture?: ForwardArchitecture; // actual dimensions of every stage (read from the model), so nothing is assumed
+   baselineQValues?: VectorStage; // from an actual classical counterpart, only if available
+ }
+ 
+--- a/dashboard/src/components/Shell.tsx
++++ b/dashboard/src/components/Shell.tsx
+@@ -4,7 +4,7 @@
+ import { useQ } from '../api';
+ 
+ const NAV: [string, string][] = [
+-  ['/', 'Home'], ['/watch', 'Watch'], ['/train', 'Training'], ['/compare', 'Comparison'],
++  ['/', 'Home'], ['/monitor', 'Live Monitor'], ['/benchmark', 'Benchmark & Results'], ['/watch', 'Watch'], ['/train', 'Training'], ['/compare', 'Comparison'],
+   ['/quantum', 'Quantum Inspector'], ['/models', 'Models & Checkpoints'], ['/experiments', 'Experiments'], ['/about', 'About & Methodology'],
+ ];
+ 
+--- a/dashboard/src/components/ui.tsx
++++ b/dashboard/src/components/ui.tsx
+@@ -45,10 +45,13 @@
+ }
+ 
+ export function ErrorBox({ error }: { error: unknown }) {
++  const msg = (error as Error)?.message ?? '';
++  // a 4xx WITH an explanation means the backend is running and rejected this request: do not tell the user to start it
++  const rejected = /-> HTTP 4\d\d: /.test(msg);
+   return (
+     <div role="alert" className="border border-red-300 bg-red-50 rounded-lg p-4 text-sm text-red-800">
+-      <b>Backend unreachable or returned an error.</b> {(error as Error)?.message}
+-      <div className="mt-1 text-red-700">Start the Python backend (see README), or enable <b>Demo Data</b> in the top bar to explore the interface with synthetic data.</div>
++      <b>{rejected ? 'The backend rejected this request.' : 'Backend unreachable or returned an error.'}</b> {msg}
++      {!rejected && <div className="mt-1 text-red-700">Start the Python backend (see README), or enable <b>Demo Data</b> in the top bar to explore the interface with synthetic data.</div>}
+     </div>
+   );
+ }
+--- a/dashboard/src/features/Quantum.tsx
++++ b/dashboard/src/features/Quantum.tsx
+@@ -1,21 +1,39 @@
+-import { useEffect, useState } from 'react';
++import { useEffect, useMemo, useState } from 'react';
++import { useQuery } from '@tanstack/react-query';
+ import { useApi, useQ } from '../api';
+ import { useApp } from '../store';
+-import type { CircuitDesc, ForwardResult } from '../api/types';
++import { fetchObservationInfo } from '../api/inspect';
++import type { CircuitDesc, ForwardResult, ObservationInfo } from '../api/types';
+ import { ENVIRONMENTS, isHybridAlgo } from '../config/registry';
+ import { Async, DataSourceBadge, Empty, ErrorBox, Field, PageHeader } from '../components/ui';
+ import { VectorBars } from '../components/charts';
++import ObservationVisual from '../components/ObservationVisual';
+ import { fmt } from '../lib';
+ 
+-const STAGES = [
+-  ['1. Raw observation', 'The numbers the environment gives the agent (e.g. cart position, pole angle).'],
+-  ['2. Classical preprocessing', 'Ordinary neural-network/scaling code that prepares the numbers for the circuit.'],
+-  ['3. Quantum input encoding', 'The numbers are written into the circuit, typically as rotation angles of qubits.'],
+-  ['4. Parameterized quantum circuit', 'A sequence of gates with trainable parameters, tuned during training like network weights.'],
+-  ['5. Measurement', 'Qubits are measured; expectation values/probabilities are read out. Exact simulation gives exact values; shot-based runs give noisy estimates.'],
+-  ['6. Classical decoding', 'A classical layer converts measurement results into one number per action.'],
+-  ['7. Final Q-values', 'The estimated long-term reward for each action; the agent picks the largest (greedy).'],
+-] as const;
++const SLUG_OF: Record<string, string> = { 'CartPole-v1': 'cartpole', 'LunarLander-v3': 'lunarlander', maze_v2: 'maze_v2', 'MountainCar-v0': 'mountaincar' };
++
++/** Environment description used when the backend one is unavailable (Demo Data mode): labels come from the static registry of THAT environment, never from another one. */
++function fallbackInfo(envId: string): ObservationInfo | null {
++  const e = ENVIRONMENTS.find((x) => x.id === envId);
++  if (!e) return null;
++  return {
++    source: 'live', modelId: '', provenance: 'DEMO', envSlug: SLUG_OF[envId] ?? envId, envName: e.name, dimension: e.obs.length, modelInputDim: e.obs.length, matchesModel: true, labelsVerified: false,
++    representation: `${e.name}: ${e.obs.length} observation values (static registry labels; not verified against a live environment).`, actions: e.actions,
++    features: e.obs.map((name, index) => ({ index, name, unit: '', kind: 'continuous' as const, description: '', networkLo: -1, networkHi: 1, rawLo: null, rawHi: null })),
++    scaling: { applied: false, kind: 'unknown', note: 'Scaling is not known in Demo Data mode.' }, sample: { seed: 0, networkInput: [], raw: e.obs.map(() => 0), derived: null, note: '' },
++  } as ObservationInfo;
++}
++
++/** network input -> the environment's raw values (inverse of the bounds scaling the backend reports); identity when no scaling is applied. */
++function toRaw(info: ObservationInfo, net: number[]): number[] {
++  if (!info.scaling.applied) return net;
++  return net.map((v, i) => { const f = info.features[i]; return f && f.rawLo !== null && f.rawHi !== null ? f.rawLo + ((v + 1) / 2) * (f.rawHi - f.rawLo) : v; });
++}
++
++function Chip({ children, tone = 'slate' }: { children: React.ReactNode; tone?: 'slate' | 'indigo' | 'amber' | 'sky' | 'emerald' }) {
++  const t = { slate: 'bg-slate-100 border-slate-300 text-slate-800', indigo: 'bg-indigo-50 border-indigo-300 text-indigo-900', amber: 'bg-amber-50 border-amber-300 text-amber-900', sky: 'bg-sky-50 border-sky-300 text-sky-900', emerald: 'bg-emerald-50 border-emerald-300 text-emerald-900' }[tone];
++  return <span className={`inline-block border rounded px-2 py-1 text-xs ${t}`}>{children}</span>;
++}
+ 
+ export function CircuitDiagram({ c }: { c: CircuitDesc }) {
+   const colW = 64, rowH = 38, left = 40;
+@@ -68,53 +86,125 @@
+   const models = useQ(['models'], (a) => a.models());
+   const hq = (models.data?.items ?? []).filter((m) => isHybridAlgo(m.algorithm) && m.status === 'available');
+   const [modelId, setModelId] = useState('');
+-  const [obsText, setObsText] = useState('0, 0, 0, 0');
++  const [raw, setRaw] = useState<string[]>([]);
++  const [initFor, setInitFor] = useState('');
+   const [shots, setShots] = useState('');
+   const [res, setRes] = useState<ForwardResult | null>(null);
+   const [err, setErr] = useState<unknown>(null);
+   const [busy, setBusy] = useState(false);
+   const [sens, setSens] = useState<{ dim: number; delta: number[] }[] | null>(null);
+ 
+-  useEffect(() => { if (quantumObs) setObsText(quantumObs.map((v) => +v.toFixed(5)).join(', ')); }, [quantumObs]);
+   useEffect(() => { if (!modelId) setModelId(quantumModelId ?? (hq.find((m) => m.id === loadedModelId)?.id) ?? hq[0]?.id ?? ''); }, [hq, quantumModelId, loadedModelId, modelId]);
++  const sel = hq.find((m) => m.id === modelId);
++  const envId = sel?.environment ?? '';
+ 
+-  const parse = () => obsText.split(/[,\s]+/).filter(Boolean).map(Number);
++  // The environment description (dimension, labels, units, scaling, maze layout) is read from the backend for the SELECTED model.
++  const obsQ = useQuery({ queryKey: ['obs-info', modelId], queryFn: () => fetchObservationInfo(modelId), enabled: !!modelId && api.kind === 'http', retry: false, staleTime: 60_000 });
++  const usingFallback = !obsQ.data && api.kind === 'mock';
++  const info: ObservationInfo | null = obsQ.data ?? (usingFallback ? fallbackInfo(envId) : null);
++  const dim = info?.dimension ?? 0;
++
++  // Switching model resets everything that belongs to the previous environment (values, results, sensitivity).
++  useEffect(() => { setRes(null); setSens(null); setErr(null); setInitFor(''); setRaw([]); }, [modelId]);
++  useEffect(() => {
++    if (!info || initFor === modelId) return;
++    const start = info.sample.raw.length === info.dimension ? info.sample.raw : info.features.map(() => 0);  // a REAL observation of this environment, else zeros of the right length
++    setRaw(start.map((v) => String(+v.toFixed(5)))); setInitFor(modelId);
++  }, [info, initFor, modelId]);
++  useEffect(() => {
++    if (!quantumObs || !info || quantumObs.length !== info.dimension) return;
++    setRaw(toRaw(info, quantumObs).map((v) => String(+v.toFixed(5))));  // Watch hands over the vector the NETWORK saw; show it as the environment's raw values
++  }, [quantumObs, info]);
++
++  const rawNums = useMemo(() => raw.map((s) => (s.trim() === '' ? NaN : Number(s))), [raw]);
++  const valid = !!info && rawNums.length === dim && rawNums.every((v) => Number.isFinite(v));
++  const lengthProblem = info && raw.length > 0 && raw.length !== dim ? `This model's environment (${info.envName}) has ${dim} observation values; ${raw.length} were entered.` : '';
++  const setAt = (i: number, v: string) => setRaw((r) => r.map((x, k) => (k === i ? v : x)));
++  const asText = raw.join(', ');
++  const setFromText = (t: string) => setRaw(t.split(/[,\s]+/).filter(Boolean));
++
++  const request = (values: number[], viaNetwork = false) => (api.kind === 'http' && !viaNetwork ? { modelId, rawObservation: values, shots: shots ? Number(shots) : undefined } : { modelId, observation: values, shots: shots ? Number(shots) : undefined });
+   const run = async () => {
+-    try { setBusy(true); setErr(null); setRes(await api.forward({ modelId, observation: parse(), shots: shots ? Number(shots) : undefined })); } catch (e) { setErr(e); } finally { setBusy(false); }
++    try { setBusy(true); setErr(null); setRes(await api.forward(request(rawNums))); } catch (e) { setErr(e); } finally { setBusy(false); }
+   };
+-  // Optional sensitivity: perturbs each input dimension and re-runs the REAL forward pass via the backend.
++  // Optional sensitivity: perturbs each NETWORK-input dimension by +0.1 and re-runs the REAL forward pass via the backend.
+   const sensitivity = async () => {
+     try {
+-      setBusy(true); const base = parse(); const b = await api.forward({ modelId, observation: base });
++      setBusy(true); setErr(null);
++      const b = await api.forward(request(rawNums));
++      const base = b.stages.raw.networkInput ?? rawNums;
+       const out = [];
+       for (let i = 0; i < base.length; i++) { const p = [...base]; p[i] += 0.1; const r = await api.forward({ modelId, observation: p }); out.push({ dim: i, delta: r.stages.qValues.values.map((v, k) => v - b.stages.qValues.values[k]) }); }
+       setSens(out);
+     } catch (e) { setErr(e); } finally { setBusy(false); }
+   };
+   const circuit = useQ(['circuit', modelId], (a) => a.circuit(modelId), { enabled: !!modelId });
+-  const labels = ENVIRONMENTS.flatMap((e) => e.obs);
+-  void labels;
+   const st = res?.stages;
++  const arch = res?.architecture;
++  const names = info?.features.map((f) => f.name) ?? [];
++  const nQ = arch?.nQubits ?? circuit.data?.nQubits;
++  const actionNames = arch?.actionLabels ?? info?.actions ?? [];
++  const featNote = info?.labelsVerified === false ? ' Labels are not verified against a live environment.' : '';
++
++  // Stage titles and captions are built from the SELECTED model's environment and the actual dimensions; nothing here is specific to one environment.
++  const stageTitle = (i: number) => [
++    `1. Raw environment observation · ${dim || '?'} value${dim === 1 ? '' : 's'}${info ? ` (${info.envName})` : ''}`,
++    `2. Classical preprocessing (encoder) · ${arch ? `${arch.networkInputDim} → ${arch.encoderOutDim}` : dim ? `${dim} → ?` : ''} features`,
++    `3. Quantum circuit input features · ${nQ ?? '?'} rotation angle${nQ === 1 ? '' : 's'}`,
++    '4. Parameterized quantum circuit',
++    `5. Quantum measurements · ${arch ? arch.nMeasurements : st?.measurement.expectations?.length ?? '?'} value${arch?.nMeasurements === 1 ? '' : 's'}`,
++    `6. Classical decoder output · ${arch ? arch.nMeasurements : '?'} → ${arch?.nActions ?? actionNames.length ?? '?'}`,
++    `7. Final action Q-values · ${actionNames.length || '?'} action${actionNames.length === 1 ? '' : 's'}`,
++  ][i];
++  const stageText = (i: number) => [
++    `${info?.representation ?? 'The numbers the environment gives the agent.'}${featNote}`,
++    `${info?.scaling.note ?? ''} ${arch ? `Ordinary neural-network code: an encoder MLP ${JSON.stringify(arch.encoderHidden)} maps the ${arch.networkInputDim}-value network input to ${arch.encoderOutDim} features, one per qubit.` : 'An ordinary neural network (encoder) maps the network input to one feature per qubit.'}`.trim(),
++    `Each of the ${nQ ?? 'n'} features becomes a rotation angle θ = π·tanh(z) written into one qubit of the circuit. The number of qubits does not have to equal the number of raw observation values.`,
++    'A sequence of gates with trainable parameters, tuned during training like network weights.',
++    'Qubits are measured; expectation values/probabilities are read out. Exact simulation gives exact values; shot-based runs give noisy estimates.',
++    `A classical layer converts the measured values into one number per action${arch && arch.decoderHidden.length ? ` (hidden layers ${JSON.stringify(arch.decoderHidden)})` : ''}.`,
++    'The estimated long-term reward for each action; the agent picks the largest (greedy).',
++  ][i];
+ 
+   return (
+     <div>
+-      <PageHeader title="Quantum Inspector" sub="Step through the HQDQN forward pass. All values and the circuit are returned by the backend; nothing here is hardcoded to a particular circuit." source={res?.source} />
++      <PageHeader title="Quantum Inspector" sub="Step through the HQDQN forward pass. All values and the circuit are returned by the backend; nothing here is hardcoded to a particular circuit or environment." source={res?.source} />
+       <div className="card mb-4 text-sm bg-slate-50">
+         <b>Transparency note:</b> {res?.execution ?? 'The execution mode (e.g. classical state-vector simulation vs. quantum hardware) is reported by the backend.'} If the circuit is simulated on a classical computer, it is a classical computation; this page makes no claim of quantum advantage.
+       </div>
+       <div className="card mb-4 grid md:grid-cols-4 gap-3 items-end">
+         <Field label="HQDQN checkpoint"><select className="input" value={modelId} onChange={(e) => setModelId(e.target.value)}><option value="">(select)</option>{hq.map((m) => <option key={m.id} value={m.id}>{m.name} — {m.environment}</option>)}</select></Field>
+-        <div className="md:col-span-2"><Field label="Observation (comma-separated; from Watch or manual)"><input className="input font-mono" value={obsText} onChange={(e) => setObsText(e.target.value)} /></Field></div>
++        <div className="md:col-span-2"><Field label={info ? `Raw ${info.envName} observation (${dim} values: from the real environment; edit below)` : 'Raw environment observation'}>
++          <input className="input font-mono" value={asText} onChange={(e) => setFromText(e.target.value)} placeholder={info ? `${dim} comma-separated numbers` : 'select a checkpoint first'} disabled={!info} /></Field></div>
+         <Field label="Shots (blank = exact)"><input className="input" type="number" min={1} value={shots} onChange={(e) => setShots(e.target.value)} /></Field>
++        {lengthProblem && <div className="md:col-span-4 text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2" role="alert">{lengthProblem} Expected: {names.join(', ')}.</div>}
++        {obsQ.isError && <div className="md:col-span-4"><ErrorBox error={obsQ.error} /></div>}
+         <div className="flex gap-2 md:col-span-4 flex-wrap">
+-          <button className="btn btn-primary" disabled={!modelId || busy} onClick={run}>Run forward pass</button>
+-          <button className="btn" disabled={!modelId || busy} onClick={sensitivity}>Input sensitivity (±0.1 per dimension)</button>
++          <button className="btn btn-primary" disabled={!modelId || busy || !valid} onClick={run}>Run forward pass</button>
++          <button className="btn" disabled={!modelId || busy || !valid} onClick={sensitivity}>Input sensitivity (+0.1 per network-input dimension)</button>
++          <button className="btn" disabled={!info || busy} onClick={() => { if (info && info.sample.raw.length === dim) setRaw(info.sample.raw.map((v) => String(+v.toFixed(5)))); }}>Reset to a real sample</button>
+           {quantumObs && <button className="btn" onClick={() => sendToQuantum(null)}>Clear observation from Watch</button>}
+         </div>
+       </div>
+       {!models.isLoading && !hq.length && <div className="mb-4"><Empty title="No available HQDQN checkpoint">Train or register an HQDQN model (Models page) — or enable Demo Data to explore the interface.</Empty></div>}
+       {!!err && <div className="mb-4"><ErrorBox error={err} /></div>}
+ 
++      {info && (
++        <section className="card mb-4" aria-label="Data flow of this model">
++          <h2 className="h2">Data flow for this model ({info.envName})</h2>
++          <div className="flex flex-wrap items-center gap-1 text-xs" data-testid="architecture-strip">
++            <Chip tone="indigo">raw observation: {dim} values</Chip><span>→</span>
++            <Chip tone={info.scaling.applied ? 'amber' : 'slate'}>{info.scaling.applied ? 'environment scaling to [-1, 1]' : 'no scaling'}</Chip><span>→</span>
++            <Chip>encoder MLP{arch ? ` ${JSON.stringify(arch.encoderHidden)}` : ''} → {arch?.encoderOutDim ?? nQ ?? '?'} features</Chip><span>→</span>
++            <Chip tone="sky">{nQ ?? '?'} rotation angles → {nQ ?? '?'}-qubit circuit</Chip><span>→</span>
++            <Chip tone="sky">{arch?.nMeasurements ?? '?'} measured values</Chip><span>→</span>
++            <Chip>decoder → {arch?.nActions ?? actionNames.length} Q-values</Chip>
++            <span className="muted">({actionNames.join(' / ')})</span>
++          </div>
++          <p className="muted mt-2">The raw observation has {dim} value{dim === 1 ? '' : 's'}; the circuit has {nQ ?? 'n'} qubit{nQ === 1 ? '' : 's'}. They are connected by the classical encoder, not by any assumption that the two numbers match.{usingFallback ? ' (Demo Data: description from the static registry.)' : ''}</p>
++        </section>
++      )}
++
+       <div className="grid lg:grid-cols-2 gap-4">
+         <section className="card lg:col-span-2">
+           <h2 className="h2">Circuit {circuit.data && <DataSourceBadge source={circuit.data.source} />}</h2>
+@@ -130,14 +220,23 @@
+           )}
+         </section>
+ 
+-        {STAGES.map(([title, expl], i) => {
++        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+           const v = st && [st.raw, st.preprocessed, st.encoded, null, null, st.decoded, st.qValues][i];
++          const stageLabels = i === 1 ? undefined : i === 2 ? (v?.values ?? []).map((_, k) => `θ${k}`) : i === 5 && !st?.decoded?.labels ? actionNames : v?.labels;
+           return (
+-            <section key={title} className="card">
+-              <h3 className="font-semibold">{title}</h3>
+-              <p className="muted mb-2">{expl}</p>
+-              {!res ? <div className="muted">Run a forward pass to see values.</div>
+-                : i === 3 ? <div className="text-sm">Circuit structure is shown above. Intermediate quantum state is not exposed as a vector unless the backend provides probabilities (see Measurement).</div>
++            <section key={i} className="card" data-testid={`stage-${i + 1}`}>
++              <h3 className="font-semibold">{stageTitle(i)}</h3>
++              <p className="muted mb-2">{stageText(i)}</p>
++              {!res ? <div className="muted">{i === 0 && info ? `Expected input: ${names.join(', ')}.` : 'Run a forward pass to see values.'}</div>
++                : i === 0 ? (
++                  <div>
++                    <ObservationVisual env={st!.raw.envSlug ?? info?.envSlug ?? ''} raw={st!.raw.values} info={info ?? undefined} />
++                    <table className="tbl mt-2" data-testid="raw-table"><thead><tr><th>#</th><th>Feature</th><th>Raw value</th><th>Unit</th>{st!.raw.scaling?.applied && <th>Network input (scaled)</th>}</tr></thead>
++                      <tbody>{st!.raw.values.map((val, k) => <tr key={k}><td>{k}</td><td>{st!.raw.labels?.[k] ?? `Feature ${k}`}</td><td className="font-mono">{fmt(val, 4)}</td><td>{st!.raw.units?.[k] ?? ''}</td>{st!.raw.scaling?.applied && <td className="font-mono">{fmt(st!.raw.networkInput?.[k] ?? NaN, 4)}</td>}</tr>)}</tbody></table>
++                    {st!.raw.derived && <p className="text-sm mt-1">Agent cell (row {st!.raw.derived.agentCell[0]}, column {st!.raw.derived.agentCell[1]}) · goal cell (row {st!.raw.derived.goalCell[0]}, column {st!.raw.derived.goalCell[1]}). <span className="muted">{st!.raw.derived.note}</span></p>}
++                    {st!.raw.scaling && <p className="muted">{st!.raw.scaling.note}</p>}
++                  </div>
++                ) : i === 3 ? <div className="text-sm">Circuit structure is shown above. Intermediate quantum state is not exposed as a vector unless the backend provides probabilities (see Measurements).</div>
+                   : i === 4 ? (
+                     <div>
+                       <span className={`pill ${st!.measurement.exact ? 'border-emerald-300 bg-emerald-50' : 'border-orange-300 bg-orange-50'}`}>{st!.measurement.exact ? 'Exact simulation values' : `Shot-based estimate (${st!.measurement.shots} shots)`}</span>
+@@ -147,8 +246,13 @@
+                     </div>
+                   ) : v ? (
+                     <div>
+-                      <VectorBars values={v.values} labels={v.labels} highlight={i === 6 ? st!.qValues.selectedAction : undefined} height={130} />
++                      <VectorBars values={v.values} labels={stageLabels} highlight={i === 6 ? st!.qValues.selectedAction : undefined} height={130} />
+                       <div className="font-mono text-xs mt-1 break-all">[{v.values.map((x) => fmt(x, 4)).join(', ')}]</div>
++                      {(i === 5 || i === 6) && stageLabels && stageLabels.length === v.values.length && (
++                        <ul className="text-xs mt-1 flex flex-wrap gap-x-4 gap-y-0.5" data-testid={`named-values-${i + 1}`}>
++                          {v.values.map((x, k) => <li key={k} className={i === 6 && k === st!.qValues.selectedAction ? 'font-semibold text-indigo-700' : ''}>{stageLabels[k]}: <span className="font-mono">{fmt(x, 4)}</span>{i === 6 && k === st!.qValues.selectedAction ? ' ← greedy action' : ''}</li>)}
++                        </ul>
++                      )}
+                       {v.note && <p className="muted">{v.note}</p>}
+                     </div>
+                   ) : <div className="muted">Backend did not provide this stage.</div>}
+@@ -156,9 +260,9 @@
+           );
+         })}
+ 
+-        {res?.baselineQValues && <section className="card"><h3 className="font-semibold">Classical baseline Q-values</h3><p className="muted">From a corresponding classical model reported by the backend.</p><VectorBars values={res.baselineQValues.values} color="#2563eb" height={130} /></section>}
+-        {sens && <section className="card"><h3 className="font-semibold">Input sensitivity</h3><p className="muted">Change in each Q-value after adding 0.1 to one observation dimension (real forward passes).</p>
+-          <table className="tbl"><thead><tr><th>Input dim</th>{sens[0].delta.map((_, k) => <th key={k}>ΔQ[{k}]</th>)}</tr></thead><tbody>{sens.map((s) => <tr key={s.dim}><td>{s.dim}</td>{s.delta.map((d, k) => <td key={k} className="font-mono">{fmt(d, 4)}</td>)}</tr>)}</tbody></table></section>}
++        {res?.baselineQValues && <section className="card"><h3 className="font-semibold">Classical baseline Q-values</h3><p className="muted">From a corresponding classical model reported by the backend.</p><VectorBars values={res.baselineQValues.values} labels={actionNames.length ? actionNames : res.baselineQValues.labels} height={130} /><p className="muted">{res.baselineQValues.note}</p></section>}
++        {sens && <section className="card"><h3 className="font-semibold">Input sensitivity</h3><p className="muted">Change in each Q-value after adding 0.1 to one network-input dimension (real forward passes). For scaled environments the unit is the scaled input, not the physical unit.</p>
++          <table className="tbl"><thead><tr><th>Perturbed input</th>{sens[0].delta.map((_, k) => <th key={k}>ΔQ({actionNames[k] ?? k})</th>)}</tr></thead><tbody>{sens.map((s) => <tr key={s.dim}><td>{names[s.dim] ?? `Feature ${s.dim}`}</td>{s.delta.map((d, k) => <td key={k} className="font-mono">{fmt(d, 4)}</td>)}</tr>)}</tbody></table></section>}
+       </div>
+     </div>
+   );
+--- a/docs/API_REFERENCE.md
++++ b/docs/API_REFERENCE.md
+@@ -32,3 +32,22 @@
+ | `/api/inspect/forward` | forward pass through the circuit (exact and shot-based) |
+ 
+ Static: the built dashboard (`dashboard/dist`) is served from `/`; without it a plain page explains how to build it.
++
++## Experiment monitor (read-only; see docs/LIVE_MONITOR.md)
++| Route | Notes |
++|---|---|
++| `GET /api/monitor/runs` | every run directory found under `outputs/` (and `UHQDQN_MONITOR_OUTPUTS`): derived status, progress, latest metrics. Filters `kind`, `name`, `status` |
++| `GET /api/monitor/runs/{id}` | detail: config digest, manifest digest, series (periodic eval, training log, episodes; thinned to <= 700 points), final evaluation (`last` / `best`), checkpoint files, integrity check |
++| `GET /api/monitor/plans` | experiment specs in `configs/experiments` (kind pilot/formal) with run counts |
++| `GET /api/monitor/matrix?plan=` | the planned runs of a spec (formal: 80) merged with what exists: status per run (`queued` if not started), counts, grouping by algorithm / environment / seed, unexpected runs, config-vs-plan check, remaining-time estimate |
++| `GET /api/monitor/results?kind=&name=` | final results of verified completed runs (last checkpoint) per run and aggregated, plus excluded runs with reasons |
++| `GET /api/monitor/curves?kind=&name=&env=` | periodic evaluation curves per run and across-seed mean/std |
++| `GET /api/monitor/stream` | Server-Sent Events, see LIVE_MONITOR.md |
++Unknown ids/plans return HTTP 400 `{"error": ...}`. Missing values are `null`, never 0.
++
++## Quantum Inspector endpoints (environment-aware)
++| Route | Notes |
++|---|---|
++| `GET /api/inspect/observation?model_id=&seed=` | the model's environment as it really is: dimension, labelled features (name, unit, kind, ranges), scaling (`applied`, kind), `matchesModel`, actions, Maze V2 layout (`maze`: rows, cols, walls, start, goal) and a **real sample** observation (`sample.networkInput`, `sample.raw`, derived maze cells) |
++| `POST /api/inspect/forward` | body `{modelId, observation | rawObservation, shots?}`. `observation` = the vector the network receives; `rawObservation` = the environment's own values (physical units where scaled; identical for unscaled environments). Send one. A wrong length returns HTTP 400 with `Observation must be N finite numbers for <env> (<feature names>); received M.` |
++The forward response adds `stages.raw` (`values` = raw environment observation, `labels`, `units`, `kinds`, `networkInput`, `scaling`, `derived`) and `architecture` (`rawDim`, `networkInputDim`, `encoderHidden`, `encoderOutDim`, `nQubits`, `nMeasurements`, `decoderHidden`, `nActions`, `actionLabels`) taken from the loaded model.
+--- a/docs/PROGRESS_REPORT.md
++++ b/docs/PROGRESS_REPORT.md
+@@ -47,3 +47,33 @@
+ * Torch 2.15.0 here vs 2.14.1 in `requirements-lock.txt`.
+ * Windows execution, GPU, browser rendering untested. Hyperparameters untuned; DQN-family CartPole training is unstable.
+ * Handover assumed the zip was under `outputs/`; it was under `uploads/`.
++
++
++## Update: live dashboard integration and formal-benchmark preparation
++| Item | Status |
++|---|---|
++| Read-only experiment monitor (`src/uhqdqn/demo/monitor.py`, `/api/monitor/*`, SSE) | DONE+TESTED (17 tests, real training processes incl. SIGKILL/STOP/resume) |
++| Live Monitor + Benchmark pages (`dashboard/src/features/Monitor.tsx`, `Benchmark.tsx`, `api/monitor.ts`) | DONE; `tsc` + build pass; rendered in jsdom against the real server incl. live following of a real run. **Not verified in a real browser** |
++| 80-run formal matrix, readiness audit (`scripts/formal_readiness.py`, `analysis/formal_readiness/`) | DONE (13/13 checks); formal.yaml unchanged |
++| Final analysis pipeline (`scripts/analyze_formal.py`, `analysis/formal.py`) | DONE+TESTED (8 tests) |
++| Pilot results integration (32 runs) | **UNVERIFIED: `pilot_results.zip` was not available.** The loader reads the real on-disk layout and is tested on real tiny runs, not on your archive |
++| MountainCar / HQDQN investigation | PARTIAL: configuration/code/measurement findings only (docs/MOUNTAINCAR_HQDQN_INVESTIGATION.md); data-dependent questions open |
++| Existing suite after the change | 263 passed (unchanged), 0 failed; new tests: 25 passed |
++| Formal benchmark | NOT STARTED (awaits your authorization); no formal outputs exist |
++
++
++## Update: Quantum Inspector, Windows fixes and real pilot data
++| Item | Status |
++|---|---|
++| Quantum Inspector HTTP 400 (`POST /api/inspect/forward`) | FIXED: the page sent a 4-value CartPole default to the 8-input Maze V2 model and discarded the backend's explanation; it now reads the model's environment, pre-fills a real observation, blocks wrong lengths and shows the backend message |
++| Environment-specific Inspector (labels, units, drawings, six separate stages, actual dimensions) | DONE; 6 jsdom page tests (4 environments, real checkpoints) + 33 backend tests (8 on the real pilot HQDQN checkpoints) pass |
++| `WinError 10053` / `ConnectionAbortedError` noise | FIXED (whole `ConnectionError` family handled; real errors still printed); 3 tracebacks -> 0 in a reproduction |
++| 3 failing Windows tests (`cp`, `SIGKILL`) | REWRITTEN portably; pass on Linux (py3.11 and py3.12); **not re-run on Windows** |
++| 32 real pilot runs | present, unique, complete, 32/32 hash-verified; shown by Live Monitor and Benchmark (numbers equal the files) |
++| Pilot analysis (`scripts/pilot_diagnostics.py`, `analysis/pilot_v1/`, `docs/MOUNTAINCAR_HQDQN_INVESTIGATION.md`) | DONE: measured findings separated from untested hypotheses; formal workload extrapolated from pilot timings (34.2-47.5 h) |
++| Python 3.12 | new tests pass (44 with the real pilot data present) |
++| Formal benchmark | NOT STARTED; `formal.yaml` and seeds 0-4 untouched |
++| Not verified | real browser; rewritten hard-kill test on Windows |
++
++## Update: Windows file-sharing failure (WinError 5 on progress.json)
++Found by the Windows regression run: the monitor's reads blocked the trainer's `os.replace` and killed the training run. FIXED in two layers (shared-mode reads; bounded retries on replace/unlink, including `.run.lock` and the CSV rewrite on resume) with `tests/test_windows_io.py` (20 tests; all fault-injection, emulation, guard and stress tests pass on Linux). **Not verified on Windows by me**: the sharing semantics can only be confirmed by running `tests\test_windows_io.py` and `tests\test_monitor.py` there.
+--- a/docs/QUANTUM_ARCHITECTURE.md
++++ b/docs/QUANTUM_ARCHITECTURE.md
+@@ -34,3 +34,13 @@
+ * Simulation cost grows exponentially with qubits; 4-8 qubits are supported.
+ * Shot sampling is a statistical estimate of the exact simulator result, not a hardware noise model.
+ * Whether the circuit helps, hurts or is neutral relative to a classical network is an **open question** that only the (not yet run) benchmark can address.
++
++## What the Quantum Inspector shows (environment-aware)
++The raw observation size is **independent of the number of qubits**: the classical encoder maps N raw inputs to one feature per qubit. The Inspector therefore reads everything from the selected model's environment and model, and keeps six stages apart:
++1. **Raw environment observation**: CartPole 4 values (cart position/velocity, pole angle/angular velocity); LunarLander 8 (horizontal/vertical position and velocity, angle, angular velocity, left/right leg contact); Maze V2 8 (this project's own state vector: normalised agent row/column, goal row/column offset, four blocked-neighbour flags, no direction); MountainCar 2 (car position/velocity in physical units).
++   The names, units and kinds come from one table (`demo/inspector.py::ENV_FEATURES`) and are checked against the live environment's observation dimension; if they do not match, features are shown as "Feature i" and flagged unverified.
++2. **Classical preprocessing**: MountainCar's observation is scaled to [-1, 1] before the network sees it (the raw and scaled values are both shown); then the encoder MLP maps the network input to `n_qubits` features.
++3. **Quantum circuit input features**: one rotation angle per qubit (theta = pi * tanh(z)).
++4. **Quantum measurements**: expectation values (exact simulation) or shot estimates.
++5. **Classical decoder output** and 6. **final action Q-values**, with action names and the greedy action.
++All stage sizes shown are the actual vector lengths of the forward pass (`architecture` in the response). The page draws an environment-specific picture of the raw observation (CartPole, LunarLander, Maze V2 grid with the real layout, MountainCar hill), and no CartPole wording appears for the other environments.
+--- a/scripts/run_tests.ps1
++++ b/scripts/run_tests.ps1
+@@ -9,6 +9,11 @@
+   @("tests\test_hybrid_variants.py","tests\test_quantum_interfaces.py","tests\test_ablation_analysis.py"),
+   @("tests\test_envs.py","tests\test_env_modularity.py","tests\test_pipeline.py","tests\test_regression.py","tests\test_trainer_hooks.py"),
+   @("tests\test_demo_backend.py"),
++  @("tests\test_windows_io.py"),
++  @("tests\test_monitor.py"),
++  @("tests\test_analysis_formal.py"),
++  @("tests\test_pilot_diagnostics.py"),
++  @("tests\test_quantum_inspector.py"),
+   @("tests\test_smoke.py"))
+ $fail = 0
+ foreach ($c in $chunks) { & $py -m pytest --tb=short @c; if ($LASTEXITCODE -ne 0) { $fail = 1 } }
+--- a/src/uhqdqn/analysis/aggregate.py
++++ b/src/uhqdqn/analysis/aggregate.py
+@@ -14,7 +14,7 @@
+ import yaml
+ 
+ from ..config import ALGOS, ALL_ALGOS, ENV_SLUGS
+-from ..io_utils import MANIFEST_NAME, read_manifest, verify_manifest
++from ..io_utils import MANIFEST_NAME, read_manifest, read_text_shared, verify_manifest
+ from ..metrics import read_csv_rows
+ from .derived import derived_from_eval
+ 
+@@ -46,12 +46,11 @@
+             if not ok:
+                 excluded.append({"run_dir": str(run_dir), "reason": "; ".join(problems)})
+                 continue
+-            with open(fe_path, "r", encoding="utf-8") as f:
+-                fe = json.load(f)
++            fe = json.loads(read_text_shared(fe_path))
+             rt = m.get("runtime_seconds", {})
+             cfgd: Dict[str, Any] = {}
+             try:
+-                cfgd = yaml.safe_load(open(run_dir / "config.yaml", encoding="utf-8")) or {}
++                cfgd = yaml.safe_load(read_text_shared(run_dir / "config.yaml")) or {}
+             except (OSError, yaml.YAMLError):
+                 pass
+             net = (cfgd.get("agent") or {}).get("network")
+--- a/src/uhqdqn/demo/contract.py
++++ b/src/uhqdqn/demo/contract.py
+@@ -23,7 +23,7 @@
+ from .. import __version__
+ from ..analysis.aggregate import collect_runs, summarize
+ from ..config import ENV_SLUGS, build_config
+-from ..io_utils import MANIFEST_NAME, read_manifest
++from ..io_utils import MANIFEST_NAME, read_manifest, read_text_shared
+ from ..metrics import read_csv_rows
+ from ..models.quantum import HybridQuantumQNetwork, QuantumLayer
+ from ..variants import ACTIVE_ALGOS, CORE_ALGOS, VARIANTS
+@@ -34,12 +34,7 @@
+ 
+ UI_ENV = {"cartpole": "CartPole-v1", "lunarlander": "LunarLander-v3", "maze_v2": "maze_v2", "mountaincar": "MountainCar-v0"}
+ SLUG_OF = {v: k for k, v in UI_ENV.items()}
+-OBS_LABELS = {
+-    "cartpole": ["Cart position", "Cart velocity", "Pole angle (rad)", "Pole angular velocity"],
+-    "lunarlander": ["x position", "y position", "x velocity", "y velocity", "Angle", "Angular velocity", "Left leg contact", "Right leg contact"],
+-    "maze_v2": ["Row (normalised)", "Column (normalised)", "Goal row offset", "Goal column offset", "Wall up", "Wall down", "Wall left", "Wall right"],
+-    "mountaincar": ["Position (scaled to [-1,1])", "Velocity (scaled to [-1,1])"],
+-}
++OBS_LABELS = {slug: inspector.obs_labels(slug) for slug in inspector.ENV_FEATURES}  # one table (inspector.ENV_FEATURES) feeds every label in the API
+ ALGO_NAMES = {"dqn": "DQN", "double_dqn": "Double DQN", "hqdqn": "HQDQN", "rainbow": "Rainbow DQN"}
+ PROV_STATUS = {"ok": "available", "completed": "available", "running": "available", "interrupted": "available", "missing_file": "missing",
+                "checksum_mismatch": "incompatible", "unverified": "incompatible", "failed": "incompatible"}
+@@ -127,8 +122,8 @@
+         cfg: Dict[str, Any] = {}
+         if d and (d / "config.yaml").exists():
+             try:
+-                cfg = yaml.safe_load(open(d / "config.yaml", encoding="utf-8")) or {}
+-            except yaml.YAMLError:
++                cfg = yaml.safe_load(read_text_shared(d / "config.yaml")) or {}
++            except (yaml.YAMLError, OSError):
+                 cfg = {}
+         return d, (e.get("_manifest") or {}), cfg
+ 
+@@ -183,7 +178,7 @@
+         man, final = e.get("_manifest") or {}, e.get("_final") or {}
+         prog = {}
+         try:
+-            prog = json.loads((rd / "progress.json").read_text())
++            prog = json.loads(read_text_shared(rd / "progress.json"))
+         except (OSError, json.JSONDecodeError):
+             pass
+         out = []
+@@ -243,7 +238,7 @@
+             cfgs = []
+             for d in dirs:
+                 try:
+-                    cfgs.append(yaml.safe_load(open(d / "config.yaml", encoding="utf-8")))
++                    cfgs.append(yaml.safe_load(read_text_shared(d / "config.yaml")))
+                 except (OSError, yaml.YAMLError):
+                     pass
+             varying = []
+@@ -327,6 +322,24 @@
+             circuit["note"] = "Dueling with separate circuits: this describes the VALUE-stream circuit; the advantage stream uses a second circuit of identical structure with its own parameters."
+         return circuit
+ 
++    def _obs_info(self, lm: LoadedModel) -> Dict[str, Any]:
++        cache = self.__dict__.setdefault("_obs_info_cache", {})
++        key = (lm.env_slug, lm.cfg.env.obs_scaling)
++        if key not in cache:
++            cache[key] = inspector.observation_info(lm.cfg, lm.env_slug)
++        return cache[key]
++
++    def observation(self, model_id: str, seed: int = 0) -> Dict[str, Any]:
++        """Observation description for the model's environment (dimension, labelled features, scaling, maze layout) plus a REAL sample from that environment."""
++        lm = self._loaded(model_id)
++        info = self._obs_info(lm)
++        sample = inspector.sample_real_observation(lm.cfg, int(seed), 0)
++        out = {"source": "recorded" if lm.badge != "UNTRAINED" else "live", "modelId": model_id, "provenance": lm.badge, **info,
++               "modelInputDim": int(lm.agent.obs_dim), "matchesModel": info["dimension"] == int(lm.agent.obs_dim),
++               "sample": {"seed": int(seed), "networkInput": sample, "raw": inspector.network_to_raw(info, sample), "derived": inspector.maze_state(info, sample),
++                          "note": "Produced by resetting the real environment; the first observation of an episode."}}
++        return out
++
+     def forward(self, body: Dict[str, Any]) -> Dict[str, Any]:
+         model_id = body.get("modelId")
+         if not model_id:
+@@ -335,11 +348,20 @@
+         net = self._hybrid(lm)
+         fm: QuantumLayer = net.feature_module
+         slug = lm.env_slug
+-        obs = body.get("observation")
++        info = self._obs_info(lm)
++        names = [f["name"] for f in info["features"]]
++        want = f"{info['dimension']} finite numbers for {info['envName']} ({', '.join(names)})"
++        obs, raw_in = body.get("observation"), body.get("rawObservation")
++        if obs is not None and raw_in is not None:
++            raise DemoError("Send either 'observation' (the vector the network receives) or 'rawObservation' (the environment's own values), not both.")
++        if raw_in is not None:
++            if not isinstance(raw_in, list) or len(raw_in) != info["dimension"] or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in raw_in):
++                raise DemoError(f"rawObservation must be {want}; received {len(raw_in) if isinstance(raw_in, list) else type(raw_in).__name__}.")
++            obs = inspector.raw_to_network(info, [float(v) for v in raw_in])
+         if obs is None:
+             obs = inspector.sample_real_observation(lm.cfg, int(body.get("seed", 0)), int(body.get("steps", 0)))
+-        if len(obs) != lm.agent.obs_dim or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in obs):
+-            raise DemoError(f"Observation must be {lm.agent.obs_dim} finite numbers for this environment.")
++        if not isinstance(obs, list) or len(obs) != lm.agent.obs_dim or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in obs):
++            raise DemoError(f"Observation must be {want}; received {len(obs) if isinstance(obs, list) else type(obs).__name__}.")
+         shots = body.get("shots")
+         if shots is not None:
+             shots = int(shots)
+@@ -383,8 +405,17 @@
+         out = {
+             "source": "recorded" if lm.badge != "UNTRAINED" else "live", "modelId": model_id, "provenance": lm.badge,
+             "execution": "classical simulation (PennyLane default.qubit)" + ("; finite-shot sampling" if shots else "; analytic expectation values") + "; no quantum hardware",
++            "architecture": {"rawDim": info["dimension"], "networkInputDim": int(lm.agent.obs_dim), "scaling": info["scaling"]["kind"],
++                             "encoderHidden": list(lm.cfg.agent.hidden_sizes), "encoderOutDim": int(tr["encoder_out"].shape[-1]), "nQubits": int(fm.n_qubits),
++                             "nMeasurements": int(feats.shape[-1]), "decoderHidden": list(getattr(lm.cfg.quantum, "post_hidden", []) or []),
++                             "nActions": len(qlist), "actionLabels": list(acts)},
+             "stages": {
+-                "raw": {"values": [float(v) for v in obs], "labels": OBS_LABELS.get(slug)},
++                "raw": {"values": inspector.network_to_raw(info, [float(v) for v in obs]), "labels": names, "dimension": info["dimension"],
++                        "units": [f["unit"] for f in info["features"]], "kinds": [f["kind"] for f in info["features"]],
++                        "networkInput": [float(v) for v in obs], "scaling": info["scaling"], "representation": info["representation"],
++                        "labelsVerified": info["labelsVerified"], "envName": info["envName"], "envSlug": slug,
++                        "derived": inspector.maze_state(info, [float(v) for v in obs]),
++                        "note": "The environment's own observation (physical values where the environment scales them for the network)."},
+                 "preprocessed": {"values": L(tr["encoder_out"]), "note": f"Classical encoder MLP {lm.cfg.agent.hidden_sizes} -> {fm.n_qubits} features"},
+                 "encoded": {"values": L(angles), "note": f"Rotation angles theta = pi*tanh(z) in (-pi, pi), applied as R{fm.embedding_rotation} on each qubit"},
+                 "measurement": meas, "decoded": decoded,
+--- a/src/uhqdqn/demo/inspector.py
++++ b/src/uhqdqn/demo/inspector.py
+@@ -1,34 +1,80 @@
+-"""Static environment tables (action names, observation ranges) and real-observation sampling for the dashboard."""
++"""Environment tables for the dashboard (action names, observation features) and real-observation sampling.
++
++ONE table (``ENV_FEATURES``) defines the names, units and kinds of every environment's observation vector; slider ranges, labels in
++``/api/environments`` and the Quantum Inspector are all derived from it, so a label can never describe the wrong environment.
++``observation_info`` combines that table with facts read from the LIVE environment (observation dimension, scaling wrapper, raw bounds,
++maze layout) and refuses to label features it cannot verify (``labelsVerified`` False -> generic "Feature i" names)."""
+ from __future__ import annotations
+ 
+-from typing import Any, Dict, List
++from typing import Any, Dict, List, Optional
+ 
+ import numpy as np
+ 
+ from ..envs import make_env
+ from ..seeding import derive_seed
+ 
+-# Slider ranges for the vector the NETWORK receives (after any observation scaling), per environment.
+-OBS_SPEC: Dict[str, List[tuple]] = {
+-    "cartpole": [("cart position", -2.4, 2.4), ("cart velocity", -3.0, 3.0), ("pole angle (rad)", -0.42, 0.42), ("pole angular velocity", -3.5, 3.5)],
+-    "lunarlander": [("x", -1.5, 1.5), ("y", 0.0, 1.5), ("vx", -5.0, 5.0), ("vy", -5.0, 5.0), ("angle", -3.14, 3.14), ("angular velocity", -5.0, 5.0),
+-                    ("left leg contact", 0.0, 1.0), ("right leg contact", 0.0, 1.0)],
+-    "maze_v2": [("row/(H-1)", 0.0, 1.0), ("col/(W-1)", 0.0, 1.0), ("goal row offset", -1.0, 1.0), ("goal col offset", -1.0, 1.0),
+-                ("wall up", 0.0, 1.0), ("wall down", 0.0, 1.0), ("wall left", 0.0, 1.0), ("wall right", 0.0, 1.0)],
+-    "mountaincar": [("position (scaled to [-1,1])", -1.0, 1.0), ("velocity (scaled to [-1,1])", -1.0, 1.0)],
++# name, unit, kind, slider range of the vector the NETWORK receives, description.  Order = index in the observation vector.
++_F = lambda name, unit, kind, lo, hi, desc: {"name": name, "unit": unit, "kind": kind, "lo": lo, "hi": hi, "description": desc}  # noqa: E731
++ENV_FEATURES: Dict[str, List[Dict[str, Any]]] = {
++    "cartpole": [
++        _F("Cart position", "m", "continuous", -2.4, 2.4, "Cart position on the track (episode fails beyond +/-2.4)"),
++        _F("Cart velocity", "m/s", "continuous", -3.0, 3.0, "Cart velocity"),
++        _F("Pole angle", "rad", "continuous", -0.42, 0.42, "Pole angle from vertical (episode fails beyond about +/-0.21 rad = 12 degrees)"),
++        _F("Pole angular velocity", "rad/s", "continuous", -3.5, 3.5, "Pole angular velocity"),
++    ],
++    "lunarlander": [
++        _F("Horizontal position", "normalised", "continuous", -1.5, 1.5, "Horizontal position relative to the landing pad (0 = pad centre), normalised by the environment"),
++        _F("Vertical position", "normalised", "continuous", 0.0, 1.5, "Height above the landing pad, normalised by the environment"),
++        _F("Horizontal velocity", "scaled", "continuous", -5.0, 5.0, "Horizontal velocity (environment-scaled)"),
++        _F("Vertical velocity", "scaled", "continuous", -5.0, 5.0, "Vertical velocity (environment-scaled)"),
++        _F("Angle", "rad", "continuous", -3.14, 3.14, "Lander angle"),
++        _F("Angular velocity", "scaled", "continuous", -5.0, 5.0, "Angular velocity (environment-scaled)"),
++        _F("Left leg contact", "0/1", "binary", 0.0, 1.0, "1 while the left leg touches the ground"),
++        _F("Right leg contact", "0/1", "binary", 0.0, 1.0, "1 while the right leg touches the ground"),
++    ],
++    # Maze V2 (this project's own environment; src/uhqdqn/envs/maze.py::_obs). It has NO heading/direction: the agent moves directly in 4 directions.
++    "maze_v2": [
++        _F("Agent row (normalised)", "row/(H-1)", "continuous", 0.0, 1.0, "Agent row divided by (grid height - 1)"),
++        _F("Agent column (normalised)", "col/(W-1)", "continuous", 0.0, 1.0, "Agent column divided by (grid width - 1)"),
++        _F("Goal row offset", "(goal-agent)/(H-1)", "continuous", -1.0, 1.0, "Goal row minus agent row, divided by (grid height - 1)"),
++        _F("Goal column offset", "(goal-agent)/(W-1)", "continuous", -1.0, 1.0, "Goal column minus agent column, divided by (grid width - 1)"),
++        _F("Blocked up", "0/1", "binary", 0.0, 1.0, "1 if the cell above is a wall or outside the grid"),
++        _F("Blocked down", "0/1", "binary", 0.0, 1.0, "1 if the cell below is a wall or outside the grid"),
++        _F("Blocked left", "0/1", "binary", 0.0, 1.0, "1 if the cell to the left is a wall or outside the grid"),
++        _F("Blocked right", "0/1", "binary", 0.0, 1.0, "1 if the cell to the right is a wall or outside the grid"),
++    ],
++    # MountainCar: the environment's own observation is (position, velocity) in physical units; this project scales it to [-1, 1] with the space bounds.
++    "mountaincar": [
++        _F("Car position", "m", "continuous", -1.0, 1.0, "Car position along the hill (physical range -1.2 .. 0.6; the flag is at 0.5)"),
++        _F("Car velocity", "m/step", "continuous", -1.0, 1.0, "Car velocity (physical range -0.07 .. 0.07)"),
++    ],
++}
++REPRESENTATION: Dict[str, str] = {
++    "cartpole": "Gymnasium CartPole-v1 observation (4 values), passed to the network unscaled.",
++    "lunarlander": "Gymnasium LunarLander-v3 observation (8 values), passed to the network unscaled.",
++    "maze_v2": "Maze V2's own state vector (8 values: normalised agent position, goal offset, 4 blocked-neighbour flags). There is no heading/direction.",
++    "mountaincar": "Gymnasium MountainCar-v0 observation (position, velocity). The network receives it scaled to [-1, 1] using the observation-space bounds.",
+ }
++ENV_TITLES: Dict[str, str] = {"cartpole": "CartPole-v1", "lunarlander": "LunarLander-v3", "maze_v2": "Maze V2", "mountaincar": "MountainCar-v0"}
++
++# Slider ranges for the vector the NETWORK receives (after any observation scaling), per environment.
++OBS_SPEC: Dict[str, List[tuple]] = {slug: [(f["name"], f["lo"], f["hi"]) for f in feats] for slug, feats in ENV_FEATURES.items()}
+ ACTION_NAMES: Dict[str, List[str]] = {
+     "cartpole": ["push left", "push right"], "lunarlander": ["no-op", "fire left engine", "fire main engine", "fire right engine"],
+     "maze_v2": ["up", "down", "left", "right"], "mountaincar": ["push left", "no push", "push right"],
+ }
+ 
+ 
++def obs_labels(env_slug: str) -> List[str]:
++    return [f["name"] for f in ENV_FEATURES[env_slug]]
++
++
+ def obs_spec(env_slug: str) -> List[Dict[str, Any]]:
+     return [{"name": n, "min": lo, "max": hi, "default": (lo + hi) / 2 if env_slug != "maze_v2" else 0.0} for n, lo, hi in OBS_SPEC[env_slug]]
+ 
+ 
+ def sample_real_observation(cfg, seed: int = 0, steps: int = 0) -> List[float]:
+-    """An observation produced by the REAL environment (optionally after ``steps`` random actions)."""
++    """An observation produced by the REAL environment (optionally after ``steps`` random actions). It is the vector the NETWORK receives."""
+     env = make_env(cfg.env)
+     obs, _ = env.reset(seed=derive_seed(seed, "inspector_obs"))
+     rng = np.random.default_rng(seed)
+@@ -38,3 +84,67 @@
+             obs, _ = env.reset(seed=derive_seed(seed, "inspector_obs", 1))
+     env.close()
+     return [float(x) for x in obs]
++
++
++# ----------------------------------------------------------------------------------------------- observation description (read from the live env)
++def _finite(a) -> Optional[List[float]]:
++    a = np.asarray(a, dtype=np.float64).reshape(-1)
++    return [float(x) for x in a] if np.all(np.isfinite(a)) else None
++
++
++def observation_info(cfg, env_slug: str) -> Dict[str, Any]:
++    """What the model's environment really observes: dimension, features, scaling, raw bounds and (for the maze) the actual layout."""
++    env = make_env(cfg.env)
++    try:
++        dim = int(env.observation_space.shape[0])
++        raw_space = env.unwrapped.observation_space
++        scaling = cfg.env.obs_scaling
++        table = ENV_FEATURES.get(env_slug)
++        verified = bool(table) and len(table) == dim
++        feats = []
++        raw_lo, raw_hi = _finite(raw_space.low), _finite(raw_space.high)
++        for i in range(dim):
++            f = dict(table[i]) if verified else {"name": f"Feature {i}", "unit": "", "kind": "continuous", "lo": -1.0, "hi": 1.0,
++                                                 "description": "unlabelled (the feature table does not match this environment)"}
++            f["index"] = i
++            f["networkLo"], f["networkHi"] = f.pop("lo"), f.pop("hi")
++            f["rawLo"] = raw_lo[i] if (scaling == "bounds" and raw_lo) else None
++            f["rawHi"] = raw_hi[i] if (scaling == "bounds" and raw_hi) else None
++            feats.append(f)
++        info: Dict[str, Any] = {
++            "envSlug": env_slug, "envName": ENV_TITLES.get(env_slug, env_slug), "dimension": dim, "labelsVerified": verified,
++            "representation": REPRESENTATION.get(env_slug, ""), "features": feats, "actions": ACTION_NAMES.get(env_slug, []),
++            "scaling": {"applied": scaling == "bounds", "kind": scaling,
++                        "note": ("The environment's observation is mapped to [-1, 1] with the observation-space bounds before the network sees it; the physical values are shown as 'raw'."
++                                 if scaling == "bounds" else "No scaling: the network receives the environment's observation unchanged (raw = network input).")},
++        }
++        if env_slug == "maze_v2":
++            u = env.unwrapped
++            info["maze"] = {"rows": int(u.h), "cols": int(u.w), "walls": [[int(r), int(c)] for r, c in zip(*np.nonzero(u.walls))],
++                            "start": list(map(int, u.start)), "goal": list(map(int, u.goal))}
++        return info
++    finally:
++        env.close()
++
++
++def network_to_raw(info: Dict[str, Any], x: List[float]) -> List[float]:
++    """Network input -> the environment's raw observation (inverse of the bounds scaling; identity when no scaling is applied)."""
++    if not info["scaling"]["applied"]:
++        return [float(v) for v in x]
++    return [float(f["rawLo"] + (v + 1.0) / 2.0 * (f["rawHi"] - f["rawLo"])) for f, v in zip(info["features"], x)]
++
++
++def raw_to_network(info: Dict[str, Any], raw: List[float]) -> List[float]:
++    if not info["scaling"]["applied"]:
++        return [float(v) for v in raw]
++    return [float(2.0 * (v - f["rawLo"]) / (f["rawHi"] - f["rawLo"]) - 1.0) for f, v in zip(info["features"], raw)]
++
++
++def maze_state(info: Dict[str, Any], network_obs: List[float]) -> Optional[Dict[str, Any]]:
++    """Agent and goal cells reconstructed EXACTLY from the Maze V2 vector (row = obs0*(H-1), col = obs1*(W-1), goal = agent + offset*(size-1))."""
++    m = info.get("maze")
++    if not m:
++        return None
++    r, c = round(network_obs[0] * (m["rows"] - 1)), round(network_obs[1] * (m["cols"] - 1))
++    gr, gc = round(r + network_obs[2] * (m["rows"] - 1)), round(c + network_obs[3] * (m["cols"] - 1))
++    return {"agentCell": [int(r), int(c)], "goalCell": [int(gr), int(gc)], "note": "Reconstructed from the observation vector; not an additional input."}
+--- a/src/uhqdqn/demo/registry.py
++++ b/src/uhqdqn/demo/registry.py
+@@ -17,7 +17,7 @@
+ from ..variants import ACTIVE_ALGOS, VARIANTS, available_algos, planned_error
+ from ..config import ConfigError, all_env_slugs, build_config, config_from_dict, env_slug_of, validate
+ from ..envs import env_dims, make_env
+-from ..io_utils import MANIFEST_NAME, read_manifest, sha256_file, verify_manifest
++from ..io_utils import MANIFEST_NAME, read_manifest, read_text_shared, sha256_file, verify_manifest
+ from . import paths
+ 
+ BADGES = ("PRETRAINED", "SAVED EXPERIMENT", "NEW EVALUATION", "LIVE TRAINING", "UNTRAINED")
+@@ -93,7 +93,7 @@
+     status, note, fe = m.get("status", "?"), "", None
+     if (run_dir / "final_eval.json").exists():
+         try:
+-            fe = json.loads((run_dir / "final_eval.json").read_text())
++            fe = json.loads(read_text_shared(run_dir / "final_eval.json"))
+         except (OSError, json.JSONDecodeError):
+             fe = None
+     if badge == "SAVED EXPERIMENT":
+--- a/src/uhqdqn/demo/server.py
++++ b/src/uhqdqn/demo/server.py
+@@ -7,6 +7,7 @@
+ import threading
+ import time
+ import traceback
++import sys
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from typing import Any, Dict, Optional, Tuple
+@@ -14,6 +15,7 @@
+ 
+ from . import paths
+ from .contract import ContractApi
++from .monitor import RunMonitor
+ from .registry import DemoError
+ 
+ MAX_BODY = 1_000_000
+@@ -24,7 +26,21 @@
+               "<p>then reload this page. The API is available under <code>/api/</code> (try <a href='/api/health'>/api/health</a>).</p></body></html>")
+ 
+ 
++class QuietThreadingHTTPServer(ThreadingHTTPServer):
++    """ThreadingHTTPServer that does not print a traceback when a client disconnects (see Handler.handle). Genuine errors are still printed."""
++    client_disconnects = 0
++
++    def handle_error(self, request, client_address) -> None:
++        exc = sys.exc_info()[1]
++        if isinstance(exc, (ConnectionError, TimeoutError)):
++            self.client_disconnects += 1
++            return
++        super().handle_error(request, client_address)
++
++
+ def make_handler(api: ContractApi, dist: Path) -> type:
++    monitor = RunMonitor(api.root)  # read-only observer of outputs/ (see monitor.py)
++
+     mimetypes.add_type("application/javascript", ".js")
+     mimetypes.add_type("text/css", ".css")
+ 
+@@ -35,6 +51,14 @@
+         def log_message(self, fmt, *args):  # quiet
+             pass
+ 
++        def handle(self) -> None:
++            """Browsers routinely abandon keep-alive sockets (tab navigation, fetch timeouts, EventSource reconnects). On Windows that surfaces as
++            ConnectionAbortedError (WinError 10053) / ConnectionResetError (10054) while reading the next request line: normal, not an error."""
++            try:
++                super().handle()
++            except ConnectionError:
++                self.close_connection = True
++
+         # ---- helpers
+         def _cors(self) -> None:
+             origin = self.headers.get("Origin")
+@@ -93,7 +117,7 @@
+                 return self._json(res)
+             except DemoError as e:
+                 return self._json({"error": str(e)}, 400)
+-            except (BrokenPipeError, ConnectionResetError):
++            except ConnectionError:  # BrokenPipe / ConnectionReset / ConnectionAborted (WinError 10053): the browser abandoned the request; nothing to answer
+                 return
+             except Exception as e:
+                 traceback.print_exc()
+@@ -143,6 +167,8 @@
+                     ids = [x for x in q.get("run_ids", "").split(",") if x] or None
+                     return self._list(api.compare(q.get("environment", ""), ids))
+                 if r == ["inspect", "circuit"]: return api.circuit(q.get("model_id", ""))
++                if r == ["inspect", "observation"]: return api.observation(q.get("model_id", ""), int(q.get("seed", 0)))
++                if r[:1] == ["monitor"]: return self._monitor(r[1:], q)
+             else:
+                 if n == 3 and r[0] == "models" and r[2] == "load": return api.load_model_api(r[1])
+                 if r == ["training", "start"]: return api.training_start(body)
+@@ -152,6 +178,46 @@
+                 if r == ["inspect", "forward"]: return api.forward(body)
+             raise DemoError(f"unknown endpoint {method} /api/{'/'.join(r)}")
+ 
++        # ---- experiment monitor (read-only)
++        def _monitor(self, r: list, q: Dict[str, str]) -> Any:
++            try:
++                if r == ["runs"]: return {"source": "live", "items": monitor.runs(q.get("kind"), q.get("name"), q.get("status"))}
++                if len(r) == 2 and r[0] == "runs": return monitor.detail(r[1])
++                if r == ["plans"]: return {"source": "recorded", "items": monitor.plans()}
++                if r == ["matrix"]: return monitor.matrix(q.get("plan", ""))
++                if r == ["results"]: return monitor.results(q.get("kind", ""), q.get("name", ""))
++                if r == ["curves"]: return monitor.curves(q.get("kind", ""), q.get("name", ""), q.get("env"))
++                if r == ["stream"]: return self._stream_monitor(q)
++            except KeyError as e:
++                raise DemoError(str(e.args[0] if e.args else e)) from None
++            raise DemoError(f"unknown endpoint GET /api/monitor/{'/'.join(r)}")
++
++        def _stream_monitor(self, q: Dict[str, str]) -> None:
++            """Pushes the run list (+ the selected run's detail) whenever something observable changes; keep-alive otherwise."""
++            rid, kind, name = q.get("run"), q.get("kind"), q.get("name")
++            self._sse_open()
++            last, idle = None, 0.0
++            try:
++                while True:
++                    sig = monitor.signature(rid)
++                    if sig != last:
++                        payload: Dict[str, Any] = {"serverTime": time.time(), "runs": monitor.runs(kind, name)}
++                        if rid:
++                            try:
++                                payload["detail"] = monitor.detail(rid)
++                            except KeyError:
++                                payload["detail"] = None
++                        self._sse(payload)
++                        last, idle = sig, 0.0
++                    else:
++                        idle += 1.0
++                        if idle >= 8:
++                            self.wfile.write(b": keep-alive\n\n"); self.wfile.flush(); idle = 0.0
++                    time.sleep(1.0)
++            except (BrokenPipeError, ConnectionResetError, OSError):
++                pass
++            return None
++
+         # ---- Server-Sent Events
+         def _sse_open(self) -> None:
+             self.send_response(200)
+@@ -211,9 +277,9 @@
+ 
+ 
+ def start_server(api: Optional[ContractApi] = None, host: str = "127.0.0.1", port: int = 0, dist: Optional[Path] = None
+-                 ) -> Tuple[ThreadingHTTPServer, threading.Thread, ContractApi, str]:
++                 ) -> Tuple[QuietThreadingHTTPServer, threading.Thread, ContractApi, str]:
+     api = api or ContractApi()
+-    srv = ThreadingHTTPServer((host, port), make_handler(api, Path(dist) if dist else paths.DASHBOARD_DIST))
++    srv = QuietThreadingHTTPServer((host, port), make_handler(api, Path(dist) if dist else paths.DASHBOARD_DIST))
+     srv.daemon_threads = True
+     t = threading.Thread(target=srv.serve_forever, daemon=True, name="demo-http")
+     t.start()
+--- a/src/uhqdqn/demo/training_manager.py
++++ b/src/uhqdqn/demo/training_manager.py
+@@ -23,7 +23,7 @@
+ import numpy as np
+ 
+ from ..config import ConfigError, all_env_slugs, build_config, reserved_formal_seeds, run_dir_for
+-from ..io_utils import atomic_write_json, read_manifest
++from ..io_utils import atomic_write_json, read_manifest, read_text_shared
+ from ..metrics import read_csv_rows
+ from ..training import STOP_FILE
+ from ..variants import ACTIVE_ALGOS, VARIANTS, available_algos, planned_error
+@@ -285,7 +285,7 @@
+         rc = run.proc.poll() if run.proc else None
+         prog: Dict[str, Any] = {}
+         try:
+-            prog = json.loads((rd / "progress.json").read_text())
++            prog = json.loads(read_text_shared(rd / "progress.json"))
+         except (OSError, json.JSONDecodeError):
+             pass
+         if run.proc is not None and rc is None:
+--- a/src/uhqdqn/io_utils.py
++++ b/src/uhqdqn/io_utils.py
+@@ -18,6 +18,92 @@
+ STATUSES = ("running", "interrupted", "failed", "completed")
+ 
+ 
++# ----------------------------------------------------------------------------------------------- Windows-safe file sharing
++# On Windows an ordinary open() grants FILE_SHARE_READ | FILE_SHARE_WRITE but NOT FILE_SHARE_DELETE, so while ANY process (for example the dashboard's monitor)
++# holds a file open, os.replace() onto it and unlink() of it are refused with WinError 5 / 32. The trainer replaces progress.json, the manifest, the CSVs and the
++# checkpoints and deletes .run.lock, so such a collision used to kill a training run. Two complementary defences:
++#   * readers open files with ``open_shared`` (FILE_SHARE_DELETE granted, so they can never block a replacement);
++#   * writers retry a short, bounded time on a sharing violation (``replace_with_retry`` / ``unlink_with_retry``) for readers that are not ours (antivirus, indexers).
++_IS_WINDOWS = os.name == "nt"
++_RETRY_DELAYS = (0.002, 0.004, 0.008, 0.016, 0.032, 0.05, 0.05, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.2)  # about 1.7 s in total
++_FILE_SHARE_ALL = 0x7  # FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
++_GENERIC_READ, _OPEN_EXISTING, _FILE_ATTRIBUTE_NORMAL = 0x80000000, 3, 0x80
++
++
++def is_sharing_violation(exc: BaseException) -> bool:
++    """A transient 'someone else has this file open' error (Windows: access denied / sharing violation / lock violation)."""
++    return isinstance(exc, PermissionError) or getattr(exc, "winerror", None) in (5, 32, 33)
++
++
++def replace_with_retry(src: Any, dst: Any) -> None:
++    """``os.replace`` that survives a transient sharing violation (bounded: it re-raises after about 1.7 s). The replacement stays atomic: one os.replace call."""
++    for delay in (*_RETRY_DELAYS, None):
++        try:
++            os.replace(src, dst)
++            return
++        except OSError as e:
++            if delay is None or not is_sharing_violation(e):
++                raise
++            time.sleep(delay)
++
++
++def unlink_with_retry(path: Any, missing_ok: bool = True) -> None:
++    for delay in (*_RETRY_DELAYS, None):
++        try:
++            Path(path).unlink()
++            return
++        except FileNotFoundError:
++            if missing_ok:
++                return
++            raise
++        except OSError as e:
++            if delay is None or not is_sharing_violation(e):
++                raise
++            time.sleep(delay)
++
++
++def _win_api():  # separated so tests can substitute the Windows API
++    import ctypes
++    import msvcrt
++    from ctypes import wintypes
++    k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
++    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
++    k32.CreateFileW.restype = wintypes.HANDLE
++    k32.CloseHandle.argtypes = [wintypes.HANDLE]
++    return ctypes, k32, msvcrt
++
++
++def open_shared(path: Any, mode: str = "r", encoding: Optional[str] = None, errors: Optional[str] = None, newline: Optional[str] = None):
++    """Open a file for READING without ever blocking another process from replacing or deleting it (Windows: FILE_SHARE_DELETE). Elsewhere it is plain open().
++    Write/append modes use plain open(). If the Windows API cannot be set up, it falls back to plain open() rather than failing."""
++    plain = lambda: open(path, mode, encoding=encoding, errors=errors, newline=newline)  # noqa: E731
++    if not _IS_WINDOWS or any(c in mode for c in "wax+"):
++        return plain()
++    try:
++        ctypes_mod, k32, msvcrt = _win_api()
++        invalid = ctypes_mod.c_void_p(-1).value
++    except Exception:  # pragma: no cover - API unavailable: ordinary open
++        return plain()
++    handle = k32.CreateFileW(os.fspath(path), _GENERIC_READ, _FILE_SHARE_ALL, None, _OPEN_EXISTING, _FILE_ATTRIBUTE_NORMAL, None)
++    if handle is None or handle == invalid:
++        raise ctypes_mod.WinError(ctypes_mod.get_last_error())  # an OSError subclass (FileNotFoundError, PermissionError, ...)
++    try:
++        fd = msvcrt.open_osfhandle(int(handle), os.O_RDONLY | getattr(os, "O_BINARY", 0))
++    except Exception:
++        k32.CloseHandle(handle)
++        raise
++    try:
++        return open(fd, mode, encoding=encoding, errors=errors, newline=newline)
++    except Exception:
++        os.close(fd)
++        raise
++
++
++def read_text_shared(path: Any, encoding: str = "utf-8", errors: Optional[str] = None) -> str:
++    with open_shared(path, "r", encoding=encoding, errors=errors) as f:
++        return f.read()
++
++
+ def atomic_write(path: Path, writer: Callable[[Any], None], mode: str = "wb") -> None:
+     """Write via a temp file in the same directory then ``os.replace`` (atomic on POSIX and Windows)."""
+     path = Path(path)
+@@ -28,7 +114,7 @@
+             writer(f)
+             f.flush()
+             os.fsync(f.fileno())
+-        os.replace(tmp, path)
++        replace_with_retry(tmp, path)
+     except BaseException:
+         if os.path.exists(tmp):
+             os.remove(tmp)
+@@ -41,7 +127,7 @@
+ 
+ def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
+     h = hashlib.sha256()
+-    with open(path, "rb") as f:
++    with open_shared(path, "rb") as f:
+         while True:
+             b = f.read(chunk)
+             if not b:
+@@ -64,7 +150,7 @@
+     def __enter__(self) -> "RunLock":
+         self.path.parent.mkdir(parents=True, exist_ok=True)
+         if self.break_lock and self.path.exists():
+-            self.path.unlink()
++            unlink_with_retry(self.path)
+         try:
+             fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+         except FileExistsError:
+@@ -77,10 +163,7 @@
+         return self
+ 
+     def __exit__(self, *exc) -> None:
+-        try:
+-            self.path.unlink()
+-        except FileNotFoundError:
+-            pass
++        unlink_with_retry(self.path)  # a monitor reading the lock must not make the run fail at exit
+ 
+ 
+ def software_info() -> Dict[str, str]:
+@@ -101,7 +184,7 @@
+     if not p.exists():
+         return None
+     try:
+-        with open(p, "r", encoding="utf-8") as f:
++        with open_shared(p, "r", encoding="utf-8") as f:
+             return json.load(f)
+     except (json.JSONDecodeError, OSError):
+         return None
+--- a/src/uhqdqn/metrics.py
++++ b/src/uhqdqn/metrics.py
+@@ -7,6 +7,8 @@
+ from pathlib import Path
+ from typing import Any, Dict, List, Sequence
+ 
++from .io_utils import replace_with_retry
++
+ EPISODE_FIELDS = ["episode", "global_step", "return", "length", "success", "landed", "epsilon", "wall_time_s"]
+ TRAIN_FIELDS = ["global_step", "updates", "loss", "mean_q", "td_abs", "grad_norm", "epsilon", "beta", "buffer_size", "steps_per_s"]
+ EVAL_FIELDS = ["global_step", "n_episodes", "mean_return", "std_return", "success_rate", "mean_length", "landed_rate", "returns"]
+@@ -69,5 +71,5 @@
+         w.writerows(kept)
+         f.flush()
+         os.fsync(f.fileno())
+-    os.replace(tmp, path)
++    replace_with_retry(tmp, path)  # a reader of the CSV (the monitor) must not make a resume fail
+     return len(kept)

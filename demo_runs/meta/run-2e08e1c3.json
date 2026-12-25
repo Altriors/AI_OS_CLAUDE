@@ -1,0 +1,38 @@
+{
+  "algo": "double_dqn",
+  "buffer_capacity": 20000,
+  "config": {
+    "agent.batch_size": 64,
+    "agent.epsilon_decay_steps": 3000,
+    "agent.epsilon_end": 0.05,
+    "agent.gamma": 0.99,
+    "agent.learning_starts": 500,
+    "agent.lr": 0.001,
+    "agent.target_update.interval": 200,
+    "experiment.seed": 3000,
+    "train.total_steps": 5000
+  },
+  "created": 1796316879.4208453,
+  "env": "maze_v2",
+  "log_path": "D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\logs\\run-2e08e1c3.log",
+  "name": "live_run-2e08e1c3",
+  "run_dir": "D:\\PROJECTS\\ps\\uhqdqn_project\\demo_runs\\dev\\live_run-2e08e1c3\\maze_v2\\double_dqn\\seed_3000",
+  "run_id": "run-2e08e1c3",
+  "seed": 3000,
+  "sets": [
+    "agent.lr=0.001",
+    "agent.gamma=0.99",
+    "agent.batch_size=64",
+    "agent.learning_starts=500",
+    "agent.target_update.interval=200",
+    "agent.epsilon_decay_steps=3000",
+    "agent.epsilon_end=0.05",
+    "train.total_steps=5000",
+    "train.eval_interval=625",
+    "train.log_interval=50",
+    "train.checkpoint_interval=1250",
+    "evaluation.episodes=3",
+    "evaluation.final_episodes=5"
+  ],
+  "total_steps": 5000
+}
